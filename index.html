@@ -1,19 +1,24 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FFF9E8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Rekapan Hari Ini — Daily Activity Journal</title>
+  <title>Kegiatan Hari Ini — Daily Activity Journal</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23FDE047' stroke='%23231F20' stroke-width='4'/%3E%3Crect x='14' y='20' width='36' height='26' rx='6' fill='%23FBCFE8' stroke='%23231F20' stroke-width='3.5'/%3E%3Ccircle cx='32' cy='33' r='7' fill='%23BAE6FD' stroke='%23231F20' stroke-width='3.5'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23FDE047' stroke='%23231F20' stroke-width='4'/%3E%3Crect x='14' y='20' width='36' height='26' rx='6' fill='%23FBCFE8' stroke='%23231F20' stroke-width='3.5'/%3E%3Ccircle cx='32' cy='33' r='7' fill='%23BAE6FD' stroke='%23231F20' stroke-width='3.5'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <div class="app-shell">
     <!-- Top Bar -->
@@ -21,14 +26,20 @@
       <div class="header-utilities">
         <div class="date-nav" role="group" aria-label="Navigasi tanggal">
           <button type="button" class="icon-btn" id="prevDayBtn" aria-label="Hari sebelumnya" title="Hari sebelumnya">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
           </button>
           <label class="date-pill" for="datePickerInput" title="Pilih tanggal">
             <span id="dateLabel">Hari Ini</span>
             <input type="date" id="datePickerInput" class="sr-date-input" aria-label="Pilih tanggal" />
           </label>
           <button type="button" class="icon-btn" id="nextDayBtn" aria-label="Hari berikutnya" title="Hari berikutnya">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
           </button>
         </div>
 
@@ -37,8 +48,14 @@
             <span aria-hidden="true">🖼️</span>
             <span class="hide-xs">Simpan PNG</span>
           </button>
-          <button type="button" class="icon-btn" id="settingsBtn" aria-label="Pengaturan nama dan tata letak" title="Atur nama & mode">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <button type="button" class="icon-btn" id="settingsBtn" aria-label="Pengaturan nama dan tata letak"
+            title="Atur nama & mode">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
           </button>
         </div>
       </div>
@@ -50,7 +67,8 @@
           <span>Room: <strong id="roomCodeText">kita</strong></span>
           <span class="room-edit-tag">Ganti</span>
         </button>
-        <button type="button" class="share-room-btn" id="shareRoomBtn" title="Salin link room untuk dibuka di HP pasangan">
+        <button type="button" class="share-room-btn" id="shareRoomBtn"
+          title="Salin link room untuk dibuka di HP pasangan">
           <span aria-hidden="true">🔗</span>
           <span>Kirim ke HP Dia</span>
         </button>
@@ -58,7 +76,7 @@
 
       <h1 class="main-title">
         <span class="sparkle" aria-hidden="true">✨</span>
-        <span id="boardTitleText">REKAPAN HARI INI</span>
+        <span id="boardTitleText">KEGIATAN HARI INI</span>
         <span class="sparkle" aria-hidden="true">✨</span>
       </h1>
       <p class="subtitle-date" id="fullDateSubtitle"></p>
@@ -74,7 +92,8 @@
               <span id="leftPersonName">KAMU</span>
               <span id="leftPersonEmoji" aria-hidden="true">👦</span>
             </button>
-            <button type="button" class="quick-add-mini" data-quick-person="left" title="Tambah foto untuk kolom kiri" aria-label="Tambah foto kolom kiri">+</button>
+            <button type="button" class="quick-add-mini" data-quick-person="left" title="Tambah foto untuk kolom kiri"
+              aria-label="Tambah foto kolom kiri">+</button>
           </div>
           <div class="cards-stack" id="leftCardsStack"></div>
         </section>
@@ -87,7 +106,8 @@
               <span id="rightPersonName">AKU</span>
               <span id="rightPersonEmoji" aria-hidden="true">👧</span>
             </button>
-            <button type="button" class="quick-add-mini" data-quick-person="right" title="Tambah foto untuk kolom kanan" aria-label="Tambah foto kolom kanan">+</button>
+            <button type="button" class="quick-add-mini" data-quick-person="right" title="Tambah foto untuk kolom kanan"
+              aria-label="Tambah foto kolom kanan">+</button>
           </div>
           <div class="cards-stack" id="rightCardsStack"></div>
         </section>
@@ -105,8 +125,6 @@
         <p class="empty-desc">Foto langsung dari kamera HP, kasih judul singkat, dan pilih bingkai lucunya!</p>
         <button type="button" class="cta-primary" id="emptyAddBtn">+ REKAM HARI INI</button>
       </div>
-
-      <p class="creator-sign">✦ RajaAp</p>
     </main>
 
     <!-- Floating Bottom Action Bar -->
@@ -119,6 +137,8 @@
         <span class="dock-deco dock-deco--hearts" aria-hidden="true">💕</span>
       </div>
     </footer>
+
+    <span class="creator-sign">RajaAp</span>
   </div>
 
   <!-- Hidden file input for direct mobile camera -->
@@ -144,7 +164,8 @@
               <span aria-hidden="true">📸</span>
               <span>Foto Ulang</span>
             </button>
-            <button type="button" class="pill-btn pill-btn--ghost retake-btn" id="mirrorPhotoBtn" title="Balik foto kanan-kiri">
+            <button type="button" class="pill-btn pill-btn--ghost retake-btn" id="mirrorPhotoBtn"
+              title="Balik foto kanan-kiri">
               <span aria-hidden="true">↔️</span>
               <span>Mirror</span>
             </button>
@@ -154,14 +175,8 @@
         <!-- Title / Caption -->
         <div class="form-field">
           <label class="field-label" for="captionInput">Judul / Cerita Singkat</label>
-          <input
-            type="text"
-            id="captionInput"
-            class="text-input"
-            maxlength="70"
-            placeholder="Contoh: Nyawa belum kumpul ☕"
-            required
-          />
+          <input type="text" id="captionInput" class="text-input" maxlength="70"
+            placeholder="Contoh: Nyawa belum kumpul ☕" required />
           <div class="quick-chips" aria-label="Contoh judul cepat">
             <button type="button" class="chip-btn" data-caption="Nyawa belum kumpul ☕">☕ Nyawa blm kumpul</button>
             <button type="button" class="chip-btn" data-caption="Otw dulu! 🚗">🚗 Otw dulu!</button>
@@ -240,11 +255,13 @@
       </div>
       <form id="roomForm" class="entry-form">
         <p class="room-help">
-          Semua yang memakai <strong>Kode Room</strong> yang sama akan melihat dan mengisi papan yang sama secara otomatis!
+          Semua yang memakai <strong>Kode Room</strong> yang sama akan melihat dan mengisi papan yang sama secara
+          otomatis!
         </p>
         <div class="form-field">
           <label class="field-label" for="roomCodeInput">Kode Room (huruf/angka, tanpa spasi)</label>
-          <input type="text" id="roomCodeInput" class="text-input" maxlength="28" placeholder="misal: kita2026" required />
+          <input type="text" id="roomCodeInput" class="text-input" maxlength="28" placeholder="misal: kita2026"
+            required />
         </div>
         <div class="modal-footer-actions">
           <button type="button" class="pill-btn pill-btn--ghost" id="copyRoomLinkInModalBtn">📋 Salin Link</button>
@@ -255,7 +272,8 @@
   </div>
 
   <!-- Settings Modal -->
-  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true"
+    aria-labelledby="settingsModalTitle">
     <div class="modal-sheet modal-sheet--compact">
       <div class="modal-header">
         <h2 class="modal-title" id="settingsModalTitle">Atur Papan Rekapan ⚙️</h2>
@@ -265,7 +283,7 @@
       <form id="settingsForm" class="entry-form">
         <div class="form-field">
           <label class="field-label" for="boardTitleInput">Judul Atas</label>
-          <input type="text" id="boardTitleInput" class="text-input" maxlength="28" placeholder="REKAPAN HARI INI" />
+          <input type="text" id="boardTitleInput" class="text-input" maxlength="28" placeholder="KEGIATAN HARI INI" />
         </div>
 
         <div class="form-field">
@@ -280,7 +298,8 @@
           <div class="form-field">
             <label class="field-label" for="leftNameInput">Nama Kolom Kiri</label>
             <div class="inline-emoji-input">
-              <input type="text" id="leftEmojiInput" class="text-input emoji-input" maxlength="4" value="👦" aria-label="Emoji kiri" />
+              <input type="text" id="leftEmojiInput" class="text-input emoji-input" maxlength="4" value="👦"
+                aria-label="Emoji kiri" />
               <input type="text" id="leftNameInput" class="text-input" maxlength="12" value="KAMU" />
             </div>
           </div>
@@ -288,7 +307,8 @@
           <div class="form-field">
             <label class="field-label" for="rightNameInput">Nama Kolom Kanan</label>
             <div class="inline-emoji-input">
-              <input type="text" id="rightEmojiInput" class="text-input emoji-input" maxlength="4" value="👧" aria-label="Emoji kanan" />
+              <input type="text" id="rightEmojiInput" class="text-input emoji-input" maxlength="4" value="👧"
+                aria-label="Emoji kanan" />
               <input type="text" id="rightNameInput" class="text-input" maxlength="12" value="AKU" />
             </div>
           </div>
@@ -311,4 +331,5 @@
   <script src="poster.js"></script>
   <script src="app.js"></script>
 </body>
+
 </html>

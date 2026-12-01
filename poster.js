@@ -360,12 +360,12 @@
     const fctx = finalCanvas.getContext('2d');
     fctx.drawImage(canvas, 0, 0);
 
-    // Subtle creator signature on exported poster
-    fctx.fillStyle = 'rgba(35, 31, 32, 0.45)';
-    fctx.font = '600 15px Fredoka, Nunito, sans-serif';
-    fctx.textAlign = 'center';
+    // Subtle creator signature on exported poster (bottom-left corner)
+    fctx.fillStyle = 'rgba(35, 31, 32, 0.62)';
+    fctx.font = '700 15px Fredoka, Nunito, sans-serif';
+    fctx.textAlign = 'left';
     fctx.textBaseline = 'bottom';
-    fctx.fillText('✦ RajaAp', posterW / 2, finalCanvas.height - 10);
+    fctx.fillText('RajaAp', 24, finalCanvas.height - 10);
 
     const dateTag = entries[0]?.date || 'hari-ini';
     triggerDownload(finalCanvas, `rekapan-${dateTag}.png`);
