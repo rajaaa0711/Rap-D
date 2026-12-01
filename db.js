@@ -386,6 +386,28 @@ async function compressImageFile(file, maxDimension = 760, quality = 0.78) {
   }
 }
 
+/**
+ * Flips an image data URL horizontally (left <-> right mirror) on a canvas.
+ */
+async function flipImageHorizontally(dataUrl) {
+  const img = await new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('Gagal membalik foto.'));
+    image.src = dataUrl;
+  });
+
+  const canvas = document.createElement('canvas');
+  canvas.width = img.width;
+  canvas.height = img.height;
+  const ctx = canvas.getContext('2d');
+  ctx.translate(canvas.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(img, 0, 0);
+
+  return canvas.toDataURL('image/jpeg', 0.85);
+}
+
 window.RekapanDB = {
   isCloudEnabled: () => Boolean(firestoreDb),
   sanitizeRoomId,
@@ -404,4 +426,5 @@ window.RekapanDB = {
   isDemoDismissed,
   markDemoDismissed,
   compressImageFile,
+  flipImageHorizontally,
 };

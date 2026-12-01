@@ -50,8 +50,6 @@
   const prevDayBtn = document.getElementById('prevDayBtn');
   const nextDayBtn = document.getElementById('nextDayBtn');
   const boardTitleTextEl = document.getElementById('boardTitleText');
-  const demoBannerEl = document.getElementById('demoBanner');
-  const clearDemoBtn = document.getElementById('clearDemoBtn');
 
   const roomCodeBtn = document.getElementById('roomCodeBtn');
   const roomCodeTextEl = document.getElementById('roomCodeText');
@@ -79,6 +77,7 @@
   const entryForm = document.getElementById('entryForm');
   const liveCardPreview = document.getElementById('liveCardPreview');
   const retakePhotoBtn = document.getElementById('retakePhotoBtn');
+  const mirrorPhotoBtn = document.getElementById('mirrorPhotoBtn');
   const captionInput = document.getElementById('captionInput');
   const framePickerEl = document.getElementById('framePicker');
   const randomFrameBtn = document.getElementById('randomFrameBtn');
@@ -221,96 +220,6 @@
     }
   }
 
-  // Offline cute SVG illustrations for first-visit sample cards
-  function makeSampleIllustration(bgTop, bgBottom, emoji, sceneLabel) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
-      <defs>
-        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="${bgTop}"/>
-          <stop offset="100%" stop-color="${bgBottom}"/>
-        </linearGradient>
-      </defs>
-      <rect width="480" height="360" fill="url(#g)"/>
-      <circle cx="90" cy="80" r="46" fill="rgba(255,255,255,0.45)"/>
-      <circle cx="390" cy="285" r="64" fill="rgba(255,255,255,0.35)"/>
-      <rect x="135" y="72" width="210" height="175" rx="28" fill="rgba(255,255,255,0.75)" stroke="#231F20" stroke-width="5"/>
-      <text x="240" y="176" text-anchor="middle" dominant-baseline="middle" font-size="94">${emoji}</text>
-      <rect x="120" y="270" width="240" height="40" rx="20" fill="#FFFFFF" stroke="#231F20" stroke-width="4"/>
-      <text x="240" y="295" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="18" fill="#231F20">${sceneLabel}</text>
-    </svg>`;
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  }
-
-  async function seedDemoIfFirstTime(roomId) {
-    if (RekapanDB.isDemoDismissed(roomId)) return;
-    const total = await RekapanDB.countRoomEntries(roomId);
-    if (total > 0) return;
-
-    const today = getTodayDateStr();
-    const samples = [
-      {
-        id: `demo-${roomId}-1`,
-        date: today,
-        person: 'left',
-        time: '08:15',
-        caption: 'Nyawa belum kumpul ☕',
-        frame: 'comic',
-        pastelColor: 'sky',
-        sticker: '😴',
-        photoDataUrl: makeSampleIllustration('#BAE6FD', '#FEF08A', '☕', 'Pagi masih ngantuk'),
-        reactions: { heart: true, star: false },
-        isDemo: true,
-        createdAt: 1,
-      },
-      {
-        id: `demo-${roomId}-2`,
-        date: today,
-        person: 'right',
-        time: '08:00',
-        caption: 'Otw kampus! 🚗',
-        frame: 'pastel',
-        pastelColor: 'pink',
-        sticker: '⭐',
-        photoDataUrl: makeSampleIllustration('#FBCFE8', '#FFF9E8', '🚗', 'Berangkat pagi'),
-        reactions: { heart: true, star: true },
-        isDemo: true,
-        createdAt: 2,
-      },
-      {
-        id: `demo-${roomId}-3`,
-        date: today,
-        person: 'left',
-        time: '13:00',
-        caption: 'Ngerjain tugas, pusingg 💻',
-        frame: 'washi',
-        pastelColor: 'yellow',
-        sticker: '🪫',
-        photoDataUrl: makeSampleIllustration('#DDD6FE', '#BAE6FD', '💻', 'Fokus nugas'),
-        reactions: { heart: true, star: false },
-        isDemo: true,
-        createdAt: 3,
-      },
-      {
-        id: `demo-${roomId}-4`,
-        date: today,
-        person: 'right',
-        time: '13:45',
-        caption: 'Makan siang dluu! 🍜',
-        frame: 'doodle',
-        pastelColor: 'mint',
-        sticker: '😋',
-        photoDataUrl: makeSampleIllustration('#BBF7D0', '#FED7AA', '🍜', 'Jam makan siang'),
-        reactions: { heart: true, star: true },
-        isDemo: true,
-        createdAt: 4,
-      },
-    ];
-
-    for (const item of samples) {
-      await RekapanDB.saveEntry(roomId, item);
-    }
-  }
-
   // Card HTML builder
   function createCardElement(entry, index, interactive = true) {
     const card = document.createElement('article');
@@ -412,9 +321,6 @@
   function renderBoard() {
     renderHeader();
 
-    const hasDemo = currentEntries.some((e) => e.isDemo);
-    demoBannerEl.classList.toggle('hidden', !hasDemo);
-
     if (currentEntries.length === 0) {
       twoColumnBoardEl.classList.add('hidden');
       soloBoardEl.classList.add('hidden');
@@ -443,30 +349,13 @@
     const leftEntries = currentEntries.filter((e) => e.person === 'left');
     const rightEntries = currentEntries.filter((e) => e.person !== 'left');
 
-    if (leftEntries.length === 0) {
-      leftCardsStackEl.appendChild(createEmptyColumnHint('left'));
-    } else {
-      leftEntries.forEach((entry, idx) => {
-        leftCardsStackEl.appendChild(createCardElement(entry, idx, true));
-      });
-    }
+    leftEntries.forEach((entry, idx) => {
+      leftCardsStackEl.appendChild(createCardElement(entry, idx, true));
+    });
 
-    if (rightEntries.length === 0) {
-      rightCardsStackEl.appendChild(createEmptyColumnHint('right'));
-    } else {
-      rightEntries.forEach((entry, idx) => {
-        rightCardsStackEl.appendChild(createCardElement(entry, idx, true));
-      });
-    }
-  }
-
-  function createEmptyColumnHint(personSide) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'column-empty-hint';
-    btn.textContent = '+ Foto di sini';
-    btn.addEventListener('click', () => startDirectCameraCapture(personSide));
-    return btn;
+    rightEntries.forEach((entry, idx) => {
+      rightCardsStackEl.appendChild(createCardElement(entry, idx, true));
+    });
   }
 
   function subscribeCurrentDate() {
@@ -475,7 +364,11 @@
       currentRoomId,
       currentDateStr,
       (entries) => {
-        currentEntries = entries;
+        const hasLegacyDemo = entries.some((e) => e.isDemo);
+        if (hasLegacyDemo) {
+          RekapanDB.clearDemoEntries(currentRoomId).catch(() => {});
+        }
+        currentEntries = entries.filter((e) => !e.isDemo);
         renderBoard();
         if (activeDetailEntryId) {
           const updatedDetail = currentEntries.find((item) => item.id === activeDetailEntryId);
@@ -507,7 +400,6 @@
     });
 
     subscribeCurrentDate();
-    await seedDemoIfFirstTime(currentRoomId);
   }
 
   // Frame & Sticker Pickers
@@ -603,6 +495,7 @@
     captionInput.value = '';
     timeInput.value = draft.time;
     deleteEntryBtn.classList.add('hidden');
+    mirrorPhotoBtn.classList.remove('active');
     saveEntryBtn.disabled = false;
     saveEntryBtn.textContent = 'Simpan Rekapan ✨';
 
@@ -624,6 +517,7 @@
     captionInput.value = draft.caption || '';
     timeInput.value = draft.time || getCurrentTimeStr();
     deleteEntryBtn.classList.remove('hidden');
+    mirrorPhotoBtn.classList.remove('active');
     saveEntryBtn.disabled = false;
     saveEntryBtn.textContent = 'Simpan Rekapan ✨';
 
@@ -789,11 +683,23 @@
       if (e.target === entryModal) closeEntryModal();
     });
 
-    // Direct camera & retake trigger
+    // Direct camera, retake & mirror trigger
     retakePhotoBtn.addEventListener('click', () => {
       isRetakingInModal = true;
       cameraInput.value = '';
       cameraInput.click();
+    });
+
+    mirrorPhotoBtn.addEventListener('click', async () => {
+      if (!draft.photoDataUrl) return;
+      try {
+        draft.photoDataUrl = await RekapanDB.flipImageHorizontally(draft.photoDataUrl);
+        mirrorPhotoBtn.classList.toggle('active');
+        renderLivePreview();
+        showToast('Foto dibalik kiri-kanan ↔️');
+      } catch (err) {
+        showToast(err.message || 'Gagal membalik foto');
+      }
     });
 
     cameraInput.addEventListener('change', (e) => handleFilePicked(e.target.files[0]));
@@ -910,6 +816,18 @@
         showToast(err.message || 'Gagal mengunduh kartu');
       }
     });
+    document.getElementById('detailDeleteBtn').addEventListener('click', async () => {
+      const targetId = activeDetailEntryId;
+      if (!targetId) return;
+      if (!window.confirm('Yakin mau hapus foto ini?')) return;
+      try {
+        await RekapanDB.deleteEntry(currentRoomId, targetId);
+        closeDetailModal();
+        showToast('Foto dihapus 🗑️');
+      } catch {
+        showToast('Gagal menghapus foto');
+      }
+    });
 
     // Export full daily poster
     document.getElementById('exportPosterBtn').addEventListener('click', async () => {
@@ -958,12 +876,6 @@
       } catch {
         showToast('Gagal menyimpan pengaturan ke cloud');
       }
-    });
-
-    // Clear demo entries
-    clearDemoBtn.addEventListener('click', async () => {
-      await RekapanDB.clearDemoEntries(currentRoomId);
-      showToast('Contoh dibersihkan. Yuk rekam harimu!');
     });
 
     // Escape closes active modal

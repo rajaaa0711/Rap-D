@@ -201,6 +201,10 @@ label:focus-visible {
   background: var(--yellow);
 }
 
+.pill-btn--danger {
+  background: var(--danger);
+}
+
 /* Room & Sync Bar */
 .room-bar {
   display: flex;
@@ -986,8 +990,20 @@ label:focus-visible {
   gap: 10px;
 }
 
+.preview-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .retake-btn {
   font-size: 0.78rem;
+}
+
+.retake-btn.active {
+  background: var(--sky);
 }
 
 .live-card-preview {

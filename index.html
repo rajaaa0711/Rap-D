@@ -62,12 +62,6 @@
         <span class="sparkle" aria-hidden="true">✨</span>
       </h1>
       <p class="subtitle-date" id="fullDateSubtitle"></p>
-
-      <!-- Sample data banner (hidden once cleared or user adds own entry) -->
-      <div class="demo-banner hidden" id="demoBanner">
-        <span>Ini contoh tampilan awal. Bisa langsung dihapus atau tambah fotomu!</span>
-        <button type="button" class="demo-clear-btn" id="clearDemoBtn">Hapus Contoh</button>
-      </div>
     </header>
 
     <!-- Main Journal Board -->
@@ -143,10 +137,16 @@
         <!-- Live Framed Preview -->
         <div class="preview-stage" id="previewStage">
           <div id="liveCardPreview" class="live-card-preview"></div>
-          <button type="button" class="pill-btn pill-btn--ghost retake-btn" id="retakePhotoBtn">
-            <span aria-hidden="true">📸</span>
-            <span>Foto Ulang</span>
-          </button>
+          <div class="preview-actions-row">
+            <button type="button" class="pill-btn pill-btn--ghost retake-btn" id="retakePhotoBtn">
+              <span aria-hidden="true">📸</span>
+              <span>Foto Ulang</span>
+            </button>
+            <button type="button" class="pill-btn pill-btn--ghost retake-btn" id="mirrorPhotoBtn" title="Balik foto kanan-kiri">
+              <span aria-hidden="true">↔️</span>
+              <span>Mirror</span>
+            </button>
+          </div>
         </div>
 
         <!-- Title / Caption -->
@@ -222,8 +222,9 @@
       <div class="detail-card-wrap" id="detailCardWrap"></div>
       <p class="detail-caption-hidden sr-only" id="detailCaption"></p>
       <div class="detail-actions">
-        <button type="button" class="pill-btn pill-btn--ghost" id="detailEditBtn">✏️ Edit / Ganti Bingkai</button>
-        <button type="button" class="pill-btn pill-btn--yellow" id="detailDownloadBtn">⬇️ Unduh Kartu</button>
+        <button type="button" class="pill-btn pill-btn--ghost" id="detailEditBtn">✏️ Edit</button>
+        <button type="button" class="pill-btn pill-btn--yellow" id="detailDownloadBtn">⬇️ Unduh</button>
+        <button type="button" class="pill-btn pill-btn--danger" id="detailDeleteBtn">🗑️ Hapus</button>
       </div>
     </div>
   </div>
