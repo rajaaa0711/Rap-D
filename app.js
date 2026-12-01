@@ -12,6 +12,14 @@
 
   const PASTELS = ['sky', 'pink', 'yellow', 'mint', 'lavender'];
   const STICKERS = ['', '😴', '⭐', '🪫', '😋', '☕', '🚗', '💻', '🍜', '💖', '🔥', '✨', '📸'];
+  const FILTERS = [
+    { id: 'natural', label: 'Asli' },
+    { id: 'glow', label: '✨ Glow' },
+    { id: 'pastel', label: '🌸 Pastel' },
+    { id: 'film', label: '🎞️ Film' },
+    { id: 'vivid', label: '🌈 Vivid' },
+    { id: 'bw', label: '🖤 Mono' },
+  ];
 
   // State
   let currentRoomId = RekapanDB.getOrCreateInitialRoomId();
@@ -27,7 +35,10 @@
   // Draft state inside Add/Edit modal
   let draft = {
     id: null,
+    basePhotoDataUrl: '',
     photoDataUrl: '',
+    filter: 'glow',
+    isMirrored: false,
     frame: 'comic',
     pastelColor: 'sky',
     sticker: '✨',
@@ -76,6 +87,7 @@
   const entryModalTitle = document.getElementById('entryModalTitle');
   const entryForm = document.getElementById('entryForm');
   const liveCardPreview = document.getElementById('liveCardPreview');
+  const filterPickerEl = document.getElementById('filterPicker');
   const retakePhotoBtn = document.getElementById('retakePhotoBtn');
   const mirrorPhotoBtn = document.getElementById('mirrorPhotoBtn');
   const captionInput = document.getElementById('captionInput');
@@ -445,6 +457,38 @@
     });
   }
 
+  function renderFilterPicker() {
+    filterPickerEl.innerHTML = '';
+    FILTERS.forEach((fl) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `filter-chip ${draft.filter === fl.id ? 'active' : ''}`;
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', String(draft.filter === fl.id));
+      btn.textContent = fl.label;
+      btn.addEventListener('click', async () => {
+        draft.filter = fl.id;
+        renderFilterPicker();
+        await applyDraftPhotoEffects();
+      });
+      filterPickerEl.appendChild(btn);
+    });
+  }
+
+  async function applyDraftPhotoEffects() {
+    if (!draft.basePhotoDataUrl) return;
+    try {
+      draft.photoDataUrl = await RekapanDB.processPhoto(
+        draft.basePhotoDataUrl,
+        draft.filter,
+        draft.isMirrored
+      );
+      renderLivePreview();
+    } catch (err) {
+      showToast(err.message || 'Gagal menerapkan filter');
+    }
+  }
+
   function renderLivePreview() {
     liveCardPreview.innerHTML = '';
     if (!draft.photoDataUrl) return;
@@ -472,14 +516,17 @@
   }
 
   // Open Add Modal right after camera photo is captured
-  function openAddModalWithPhoto(photoDataUrl, defaultPerson) {
+  async function openAddModalWithPhoto(basePhotoDataUrl, defaultPerson) {
     const chosenPerson = defaultPerson || RekapanDB.getPreferredPerson();
     const lastFrame = currentEntries[currentEntries.length - 1]?.frame || '';
     const varied = pickVariedFrame(lastFrame);
 
     draft = {
       id: null,
-      photoDataUrl,
+      basePhotoDataUrl,
+      photoDataUrl: basePhotoDataUrl,
+      filter: 'glow',
+      isMirrored: false,
       frame: varied.frame,
       pastelColor: varied.pastelColor,
       sticker: STICKERS[1 + Math.floor(Math.random() * (STICKERS.length - 1))],
@@ -500,9 +547,10 @@
     saveEntryBtn.textContent = 'Simpan Rekapan ✨';
 
     updatePersonSegmentedUI();
+    renderFilterPicker();
     renderFramePicker();
     renderStickerPicker();
-    renderLivePreview();
+    await applyDraftPhotoEffects();
     entryModal.classList.remove('hidden');
     captionInput.focus();
   }
@@ -510,6 +558,9 @@
   function openEditModal(entry) {
     draft = {
       ...entry,
+      basePhotoDataUrl: entry.photoDataUrl,
+      filter: 'natural',
+      isMirrored: false,
       reactions: { ...(entry.reactions || { heart: false, star: false }) },
     };
 
@@ -522,6 +573,7 @@
     saveEntryBtn.textContent = 'Simpan Rekapan ✨';
 
     updatePersonSegmentedUI();
+    renderFilterPicker();
     renderFramePicker();
     renderStickerPicker();
     renderLivePreview();
@@ -537,14 +589,16 @@
     if (!file) return;
     try {
       showToast('Memproses foto...');
-      const compressedDataUrl = await RekapanDB.compressImageFile(file, 760, 0.78);
+      const compressedDataUrl = await RekapanDB.compressImageFile(file, 1080, 0.88);
       if (isRetakingInModal && !entryModal.classList.contains('hidden')) {
-        draft.photoDataUrl = compressedDataUrl;
-        renderLivePreview();
+        draft.basePhotoDataUrl = compressedDataUrl;
+        draft.isMirrored = false;
+        mirrorPhotoBtn.classList.remove('active');
+        await applyDraftPhotoEffects();
         showToast('Foto diperbarui ✨');
       } else {
-        openAddModalWithPhoto(compressedDataUrl, pendingPersonForCamera);
-        showToast('Tinggal isi judul & simpan ✨');
+        await openAddModalWithPhoto(compressedDataUrl, pendingPersonForCamera);
+        showToast('Filter ✨ Glow aktif! Tinggal isi judul');
       }
     } catch (err) {
       showToast(err.message || 'Gagal memproses foto');
@@ -691,15 +745,11 @@
     });
 
     mirrorPhotoBtn.addEventListener('click', async () => {
-      if (!draft.photoDataUrl) return;
-      try {
-        draft.photoDataUrl = await RekapanDB.flipImageHorizontally(draft.photoDataUrl);
-        mirrorPhotoBtn.classList.toggle('active');
-        renderLivePreview();
-        showToast('Foto dibalik kiri-kanan ↔️');
-      } catch (err) {
-        showToast(err.message || 'Gagal membalik foto');
-      }
+      if (!draft.basePhotoDataUrl) return;
+      draft.isMirrored = !draft.isMirrored;
+      mirrorPhotoBtn.classList.toggle('active', draft.isMirrored);
+      await applyDraftPhotoEffects();
+      showToast(draft.isMirrored ? 'Foto dibalik kiri-kanan ↔️' : 'Posisi foto normal ↔️');
     });
 
     cameraInput.addEventListener('change', (e) => handleFilePicked(e.target.files[0]));

@@ -344,10 +344,10 @@ function markDemoDismissed(roomId) {
 }
 
 /**
- * Compresses an uploaded image File/Blob into a compact JPEG data URL
- * guaranteed to stay well under Firestore's 1MB document limit (~50-150KB).
+ * Compresses an uploaded image File/Blob into a crisp JPEG data URL
+ * guaranteed to stay under Firestore's 1MB document limit (~120-350KB).
  */
-async function compressImageFile(file, maxDimension = 760, quality = 0.78) {
+async function compressImageFile(file, maxDimension = 1080, quality = 0.88) {
   const objectUrl = URL.createObjectURL(file);
   try {
     const img = await new Promise((resolve, reject) => {
@@ -375,9 +375,9 @@ async function compressImageFile(file, maxDimension = 760, quality = 0.78) {
       ctx.drawImage(img, 0, 0, width, height);
 
       dataUrl = canvas.toDataURL('image/jpeg', currentQuality);
-      if (dataUrl.length <= 600000) break;
-      currentMax = Math.round(currentMax * 0.78);
-      currentQuality = Math.max(0.5, currentQuality - 0.14);
+      if (dataUrl.length <= 640000) break;
+      currentMax = Math.round(currentMax * 0.8);
+      currentQuality = Math.max(0.58, currentQuality - 0.12);
     }
 
     return dataUrl;
@@ -386,26 +386,102 @@ async function compressImageFile(file, maxDimension = 760, quality = 0.78) {
   }
 }
 
+function clampByte(v) {
+  return v < 0 ? 0 : v > 255 ? 255 : v;
+}
+
+function applyPixelFilter(ctx, width, height, filterId) {
+  if (!filterId || filterId === 'natural') return;
+
+  const imgData = ctx.getImageData(0, 0, width, height);
+  const d = imgData.data;
+
+  // Per-filter parameters (works identically across iOS Safari, Android Chrome, Desktop)
+  const presets = {
+    glow: { bright: 12, contrast: 1.07, sat: 1.14, rShift: 6, gShift: 2, bShift: -4, lift: 4 },
+    pastel: { bright: 15, contrast: 0.94, sat: 1.18, rShift: 7, gShift: 3, bShift: 4, lift: 10 },
+    film: { bright: 4, contrast: 1.12, sat: 1.12, rShift: 10, gShift: 4, bShift: -8, lift: 12 },
+    vivid: { bright: 5, contrast: 1.15, sat: 1.3, rShift: 2, gShift: 1, bShift: 0, lift: 0 },
+    bw: { bright: 6, contrast: 1.18, sat: 0, rShift: 0, gShift: 0, bShift: 0, lift: 2 },
+  };
+
+  const p = presets[filterId];
+  if (!p) return;
+
+  for (let i = 0; i < d.length; i += 4) {
+    let r = d[i];
+    let g = d[i + 1];
+    let b = d[i + 2];
+
+    // Brightness & soft shadow lift
+    r = r + p.bright + p.lift * (1 - r / 255);
+    g = g + p.bright + p.lift * (1 - g / 255);
+    b = b + p.bright + p.lift * (1 - b / 255);
+
+    // Contrast around midpoint
+    r = (r - 128) * p.contrast + 128;
+    g = (g - 128) * p.contrast + 128;
+    b = (b - 128) * p.contrast + 128;
+
+    // Saturation / grayscale
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    r = lum + (r - lum) * p.sat;
+    g = lum + (g - lum) * p.sat;
+    b = lum + (b - lum) * p.sat;
+
+    // Warm / cool tint shift (skip for bw)
+    if (p.sat > 0) {
+      r += p.rShift;
+      g += p.gShift;
+      b += p.bShift;
+    }
+
+    d[i] = clampByte(r);
+    d[i + 1] = clampByte(g);
+    d[i + 2] = clampByte(b);
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+}
+
 /**
- * Flips an image data URL horizontally (left <-> right mirror) on a canvas.
+ * Renders a crisp filtered (and optionally horizontally mirrored) photo non-destructively
+ * from the base photo data URL, keeping it safely under Firestore's size limit.
  */
-async function flipImageHorizontally(dataUrl) {
+async function processPhoto(baseDataUrl, filterId = 'natural', isMirrored = false) {
+  if (!isMirrored && (!filterId || filterId === 'natural')) {
+    return baseDataUrl;
+  }
+
   const img = await new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error('Gagal membalik foto.'));
-    image.src = dataUrl;
+    image.onerror = () => reject(new Error('Gagal memproses filter foto.'));
+    image.src = baseDataUrl;
   });
 
   const canvas = document.createElement('canvas');
   canvas.width = img.width;
   canvas.height = img.height;
   const ctx = canvas.getContext('2d');
-  ctx.translate(canvas.width, 0);
-  ctx.scale(-1, 1);
-  ctx.drawImage(img, 0, 0);
 
-  return canvas.toDataURL('image/jpeg', 0.85);
+  ctx.save();
+  if (isMirrored) {
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+  }
+  ctx.drawImage(img, 0, 0);
+  ctx.restore();
+
+  applyPixelFilter(ctx, canvas.width, canvas.height, filterId);
+
+  let q = 0.88;
+  let result = canvas.toDataURL('image/jpeg', q);
+  while (result.length > 640000 && q > 0.58) {
+    q -= 0.1;
+    result = canvas.toDataURL('image/jpeg', q);
+  }
+  return result;
 }
 
 window.RekapanDB = {
@@ -426,5 +502,5 @@ window.RekapanDB = {
   isDemoDismissed,
   markDemoDismissed,
   compressImageFile,
-  flipImageHorizontally,
+  processPhoto,
 };

@@ -998,6 +998,38 @@ label:focus-visible {
   gap: 8px;
 }
 
+.filter-picker {
+  width: 100%;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
+  justify-content: flex-start;
+}
+
+.filter-picker::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-chip {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.8px solid var(--ink);
+  background: #FFFFFF;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.12s ease;
+}
+
+.filter-chip.active {
+  background: var(--yellow);
+  box-shadow: var(--shadow-comic-sm);
+  transform: translateY(-1px);
+}
+
 .retake-btn {
   font-size: 0.78rem;
 }
