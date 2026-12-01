@@ -1,4 +1,4 @@
-// Main UI & interaction controller for Rekapan Hari Ini
+// Main UI & real-time room controller for Rekapan Hari Ini
 
 (function () {
   const FRAMES = [
@@ -11,14 +11,18 @@
   ];
 
   const PASTELS = ['sky', 'pink', 'yellow', 'mint', 'lavender'];
-
   const STICKERS = ['', '😴', '⭐', '🪫', '😋', '☕', '🚗', '💻', '🍜', '💖', '🔥', '✨', '📸'];
 
   // State
-  let settings = RekapanDB.loadSettings();
+  let currentRoomId = RekapanDB.getOrCreateInitialRoomId();
+  let settings = RekapanDB.loadLocalSettings(currentRoomId);
   let currentDateStr = getTodayDateStr();
   let currentEntries = [];
   let activeDetailEntryId = null;
+
+  let unsubEntries = null;
+  let unsubSettings = null;
+  let isSaving = false;
 
   // Draft state inside Add/Edit modal
   let draft = {
@@ -27,7 +31,7 @@
     frame: 'comic',
     pastelColor: 'sky',
     sticker: '✨',
-    person: 'left',
+    person: RekapanDB.getPreferredPerson(),
     time: getCurrentTimeStr(),
     caption: '',
     reactions: { heart: false, star: false },
@@ -35,9 +39,9 @@
     createdAt: null,
   };
 
-  // Webcam state
-  let webcamStream = null;
-  let webcamFacing = 'environment';
+  // Pending camera capture state
+  let pendingPersonForCamera = null;
+  let isRetakingInModal = false;
 
   // DOM refs
   const dateLabelEl = document.getElementById('dateLabel');
@@ -48,6 +52,11 @@
   const boardTitleTextEl = document.getElementById('boardTitleText');
   const demoBannerEl = document.getElementById('demoBanner');
   const clearDemoBtn = document.getElementById('clearDemoBtn');
+
+  const roomCodeBtn = document.getElementById('roomCodeBtn');
+  const roomCodeTextEl = document.getElementById('roomCodeText');
+  const syncDotEl = document.getElementById('syncDot');
+  const shareRoomBtn = document.getElementById('shareRoomBtn');
 
   const twoColumnBoardEl = document.getElementById('twoColumnBoard');
   const soloBoardEl = document.getElementById('soloBoard');
@@ -61,17 +70,15 @@
   const rightPersonNameEl = document.getElementById('rightPersonName');
   const rightPersonEmojiEl = document.getElementById('rightPersonEmoji');
 
-  // File inputs
-  const cameraRearInput = document.getElementById('cameraRearInput');
-  const cameraFrontInput = document.getElementById('cameraFrontInput');
-  const galleryInput = document.getElementById('galleryInput');
+  // File input (direct non-mirrored camera)
+  const cameraInput = document.getElementById('cameraInput');
 
   // Entry Modal refs
   const entryModal = document.getElementById('entryModal');
   const entryModalTitle = document.getElementById('entryModalTitle');
   const entryForm = document.getElementById('entryForm');
-  const previewEmptyState = document.getElementById('previewEmptyState');
   const liveCardPreview = document.getElementById('liveCardPreview');
+  const retakePhotoBtn = document.getElementById('retakePhotoBtn');
   const captionInput = document.getElementById('captionInput');
   const framePickerEl = document.getElementById('framePicker');
   const randomFrameBtn = document.getElementById('randomFrameBtn');
@@ -81,17 +88,18 @@
   const segRightBtn = document.getElementById('segRightBtn');
   const timeInput = document.getElementById('timeInput');
   const deleteEntryBtn = document.getElementById('deleteEntryBtn');
-
-  // Webcam modal refs
-  const webcamModal = document.getElementById('webcamModal');
-  const webcamVideo = document.getElementById('webcamVideo');
-  const webcamError = document.getElementById('webcamError');
+  const saveEntryBtn = document.getElementById('saveEntryBtn');
 
   // Detail modal refs
   const detailModal = document.getElementById('detailModal');
   const detailMeta = document.getElementById('detailMeta');
   const detailCardWrap = document.getElementById('detailCardWrap');
   const detailCaption = document.getElementById('detailCaption');
+
+  // Room modal refs
+  const roomModal = document.getElementById('roomModal');
+  const roomForm = document.getElementById('roomForm');
+  const roomCodeInput = document.getElementById('roomCodeInput');
 
   // Settings modal refs
   const settingsModal = document.getElementById('settingsModal');
@@ -161,7 +169,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastEl.classList.add('hidden');
-    }, 2400);
+    }, 2600);
   }
 
   function escapeHtml(str) {
@@ -178,6 +186,39 @@
     const chosen = pool[Math.floor(Math.random() * pool.length)] || FRAMES[0];
     const pastel = PASTELS[Math.floor(Math.random() * PASTELS.length)];
     return { frame: chosen.id, pastelColor: pastel };
+  }
+
+  function syncUrlWithRoom() {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', currentRoomId);
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // Ignore if file:// URL
+    }
+  }
+
+  function getRoomInviteUrl() {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', currentRoomId);
+      return url.toString();
+    } catch {
+      return window.location.href;
+    }
+  }
+
+  function updateSyncIndicator(status) {
+    syncDotEl.classList.remove('online', 'error');
+    if (status === 'online') {
+      syncDotEl.classList.add('online');
+      syncDotEl.title = 'Tersinkron ke Cloud Firestore';
+    } else if (status === 'error') {
+      syncDotEl.classList.add('error');
+      syncDotEl.title = 'Gagal sinkron ke cloud (cek koneksi / rules Firestore)';
+    } else {
+      syncDotEl.title = 'Menyambungkan...';
+    }
   }
 
   // Offline cute SVG illustrations for first-visit sample cards
@@ -200,14 +241,15 @@
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   }
 
-  async function seedDemoIfFirstTime() {
-    const total = await RekapanDB.countAllEntries();
-    if (total > 0 || RekapanDB.isDemoDismissed()) return;
+  async function seedDemoIfFirstTime(roomId) {
+    if (RekapanDB.isDemoDismissed(roomId)) return;
+    const total = await RekapanDB.countRoomEntries(roomId);
+    if (total > 0) return;
 
     const today = getTodayDateStr();
     const samples = [
       {
-        id: 'demo-1',
+        id: `demo-${roomId}-1`,
         date: today,
         person: 'left',
         time: '08:15',
@@ -221,7 +263,7 @@
         createdAt: 1,
       },
       {
-        id: 'demo-2',
+        id: `demo-${roomId}-2`,
         date: today,
         person: 'right',
         time: '08:00',
@@ -235,7 +277,7 @@
         createdAt: 2,
       },
       {
-        id: 'demo-3',
+        id: `demo-${roomId}-3`,
         date: today,
         person: 'left',
         time: '13:00',
@@ -249,7 +291,7 @@
         createdAt: 3,
       },
       {
-        id: 'demo-4',
+        id: `demo-${roomId}-4`,
         date: today,
         person: 'right',
         time: '13:45',
@@ -265,7 +307,7 @@
     ];
 
     for (const item of samples) {
-      await RekapanDB.saveEntry(item);
+      await RekapanDB.saveEntry(roomId, item);
     }
   }
 
@@ -335,10 +377,18 @@
   async function toggleReaction(entryId, key) {
     const entry = currentEntries.find((item) => item.id === entryId);
     if (!entry) return;
-    entry.reactions = { ...(entry.reactions || { heart: false, star: false }) };
-    entry.reactions[key] = !entry.reactions[key];
-    await RekapanDB.saveEntry(entry);
-    renderBoard();
+    const updated = {
+      ...entry,
+      reactions: {
+        ...(entry.reactions || { heart: false, star: false }),
+        [key]: !(entry.reactions && entry.reactions[key]),
+      },
+    };
+    try {
+      await RekapanDB.saveEntry(currentRoomId, updated);
+    } catch {
+      showToast('Gagal menyimpan reaksi');
+    }
   }
 
   // Render entire board
@@ -348,6 +398,7 @@
     fullDateSubtitleEl.textContent = fullLabel;
     datePickerInput.value = currentDateStr;
 
+    roomCodeTextEl.textContent = currentRoomId;
     boardTitleTextEl.textContent = settings.boardTitle || 'REKAPAN HARI INI';
     leftPersonNameEl.textContent = settings.leftName || 'KAMU';
     leftPersonEmojiEl.textContent = settings.leftEmoji || '👦';
@@ -414,13 +465,49 @@
     btn.type = 'button';
     btn.className = 'column-empty-hint';
     btn.textContent = '+ Foto di sini';
-    btn.addEventListener('click', () => openAddModal(personSide));
+    btn.addEventListener('click', () => startDirectCameraCapture(personSide));
     return btn;
   }
 
-  async function loadCurrentDay() {
-    currentEntries = await RekapanDB.getEntriesByDate(currentDateStr);
-    renderBoard();
+  function subscribeCurrentDate() {
+    if (unsubEntries) unsubEntries();
+    unsubEntries = RekapanDB.subscribeEntriesByDate(
+      currentRoomId,
+      currentDateStr,
+      (entries) => {
+        currentEntries = entries;
+        renderBoard();
+        if (activeDetailEntryId) {
+          const updatedDetail = currentEntries.find((item) => item.id === activeDetailEntryId);
+          if (updatedDetail) {
+            detailCardWrap.innerHTML = '';
+            detailCardWrap.appendChild(createCardElement(updatedDetail, 0, false));
+          }
+        }
+      },
+      (status, err) => {
+        updateSyncIndicator(status);
+        if (status === 'error' && err && err.code === 'permission-denied') {
+          showToast('Aturan Firestore belum mengizinkan akses. Cek Rules di Firebase!');
+        }
+      }
+    );
+  }
+
+  async function subscribeRoom(roomId) {
+    currentRoomId = RekapanDB.setSavedRoomId(roomId);
+    syncUrlWithRoom();
+    settings = RekapanDB.loadLocalSettings(currentRoomId);
+    renderHeader();
+
+    if (unsubSettings) unsubSettings();
+    unsubSettings = RekapanDB.subscribeRoomSettings(currentRoomId, (newSettings) => {
+      settings = newSettings;
+      renderBoard();
+    });
+
+    subscribeCurrentDate();
+    await seedDemoIfFirstTime(currentRoomId);
   }
 
   // Frame & Sticker Pickers
@@ -467,15 +554,8 @@
   }
 
   function renderLivePreview() {
-    if (!draft.photoDataUrl) {
-      previewEmptyState.classList.remove('hidden');
-      liveCardPreview.classList.add('hidden');
-      liveCardPreview.innerHTML = '';
-      return;
-    }
-    previewEmptyState.classList.add('hidden');
-    liveCardPreview.classList.remove('hidden');
     liveCardPreview.innerHTML = '';
+    if (!draft.photoDataUrl) return;
 
     const previewEntry = {
       ...draft,
@@ -491,18 +571,27 @@
     segRightBtn.classList.toggle('active', draft.person === 'right');
   }
 
-  // Open Add / Edit Modal
-  function openAddModal(defaultPerson = 'left') {
+  // Trigger camera directly (no photo-source menu, non-mirrored rear camera)
+  function startDirectCameraCapture(defaultPerson) {
+    pendingPersonForCamera = defaultPerson || RekapanDB.getPreferredPerson();
+    isRetakingInModal = false;
+    cameraInput.value = '';
+    cameraInput.click();
+  }
+
+  // Open Add Modal right after camera photo is captured
+  function openAddModalWithPhoto(photoDataUrl, defaultPerson) {
+    const chosenPerson = defaultPerson || RekapanDB.getPreferredPerson();
     const lastFrame = currentEntries[currentEntries.length - 1]?.frame || '';
     const varied = pickVariedFrame(lastFrame);
 
     draft = {
       id: null,
-      photoDataUrl: '',
+      photoDataUrl,
       frame: varied.frame,
       pastelColor: varied.pastelColor,
       sticker: STICKERS[1 + Math.floor(Math.random() * (STICKERS.length - 1))],
-      person: defaultPerson,
+      person: chosenPerson,
       time: getCurrentTimeStr(),
       caption: '',
       reactions: { heart: false, star: false },
@@ -514,12 +603,15 @@
     captionInput.value = '';
     timeInput.value = draft.time;
     deleteEntryBtn.classList.add('hidden');
+    saveEntryBtn.disabled = false;
+    saveEntryBtn.textContent = 'Simpan Rekapan ✨';
 
     updatePersonSegmentedUI();
     renderFramePicker();
     renderStickerPicker();
     renderLivePreview();
     entryModal.classList.remove('hidden');
+    captionInput.focus();
   }
 
   function openEditModal(entry) {
@@ -532,6 +624,8 @@
     captionInput.value = draft.caption || '';
     timeInput.value = draft.time || getCurrentTimeStr();
     deleteEntryBtn.classList.remove('hidden');
+    saveEntryBtn.disabled = false;
+    saveEntryBtn.textContent = 'Simpan Rekapan ✨';
 
     updatePersonSegmentedUI();
     renderFramePicker();
@@ -544,84 +638,25 @@
     entryModal.classList.add('hidden');
   }
 
-  // Handle photo file selection (direct phone camera or gallery)
+  // Handle photo file captured from direct camera
   async function handleFilePicked(file) {
     if (!file) return;
     try {
-      const compressedDataUrl = await RekapanDB.compressImageFile(file, 960, 0.84);
-      draft.photoDataUrl = compressedDataUrl;
-      renderLivePreview();
-      if (!captionInput.value.trim()) {
-        captionInput.focus();
+      showToast('Memproses foto...');
+      const compressedDataUrl = await RekapanDB.compressImageFile(file, 760, 0.78);
+      if (isRetakingInModal && !entryModal.classList.contains('hidden')) {
+        draft.photoDataUrl = compressedDataUrl;
+        renderLivePreview();
+        showToast('Foto diperbarui ✨');
+      } else {
+        openAddModalWithPhoto(compressedDataUrl, pendingPersonForCamera);
+        showToast('Tinggal isi judul & simpan ✨');
       }
-      showToast('Foto siap! Pilih judul & bingkai ✨');
     } catch (err) {
       showToast(err.message || 'Gagal memproses foto');
+    } finally {
+      isRetakingInModal = false;
     }
-  }
-
-  // Webcam Fallback Modal
-  async function startWebcam() {
-    stopWebcam();
-    webcamError.classList.add('hidden');
-    webcamVideo.classList.remove('hidden');
-
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      webcamVideo.classList.add('hidden');
-      webcamError.textContent = 'Browser tidak mendukung webcam langsung. Gunakan tombol Foto Langsung atau Galeri.';
-      webcamError.classList.remove('hidden');
-      return;
-    }
-
-    try {
-      webcamStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: webcamFacing },
-        audio: false,
-      });
-      webcamVideo.srcObject = webcamStream;
-    } catch {
-      webcamVideo.classList.add('hidden');
-      webcamError.textContent = 'Izin kamera ditolak atau kamera tidak ditemukan.';
-      webcamError.classList.remove('hidden');
-    }
-  }
-
-  function stopWebcam() {
-    if (webcamStream) {
-      webcamStream.getTracks().forEach((t) => t.stop());
-      webcamStream = null;
-    }
-    webcamVideo.srcObject = null;
-  }
-
-  function openWebcamModal() {
-    webcamModal.classList.remove('hidden');
-    startWebcam();
-  }
-
-  function closeWebcamModal() {
-    stopWebcam();
-    webcamModal.classList.add('hidden');
-  }
-
-  function snapFromWebcam() {
-    if (!webcamStream || !webcamVideo.videoWidth) {
-      showToast('Kamera belum siap');
-      return;
-    }
-    const canvas = document.createElement('canvas');
-    const maxDim = 960;
-    const scale = Math.min(1, maxDim / Math.max(webcamVideo.videoWidth, webcamVideo.videoHeight));
-    canvas.width = Math.round(webcamVideo.videoWidth * scale);
-    canvas.height = Math.round(webcamVideo.videoHeight * scale);
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(webcamVideo, 0, 0, canvas.width, canvas.height);
-
-    draft.photoDataUrl = canvas.toDataURL('image/jpeg', 0.85);
-    closeWebcamModal();
-    renderLivePreview();
-    if (!captionInput.value.trim()) captionInput.focus();
-    showToast('Cekrek! 📸');
   }
 
   // Detail Lightbox Modal
@@ -647,6 +682,40 @@
   function closeDetailModal() {
     detailModal.classList.add('hidden');
     activeDetailEntryId = null;
+  }
+
+  // Room Modal & Share
+  function openRoomModal() {
+    roomCodeInput.value = currentRoomId;
+    roomModal.classList.remove('hidden');
+    roomCodeInput.focus();
+  }
+
+  function closeRoomModal() {
+    roomModal.classList.add('hidden');
+  }
+
+  async function shareRoomInvite() {
+    const url = getRoomInviteUrl();
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: settings.boardTitle || 'Rekapan Hari Ini',
+          text: `Gabung ke papan Rekapan Hari Ini (Room: ${currentRoomId}) yuk!`,
+          url,
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Link room disalin! Kirim ke HP pasangan 📋');
+    } catch {
+      window.prompt('Salin link room ini dan kirim ke HP dia:', url);
+    }
   }
 
   // Settings Modal
@@ -676,26 +745,43 @@
   function bindEvents() {
     prevDayBtn.addEventListener('click', () => {
       currentDateStr = shiftDateStr(currentDateStr, -1);
-      loadCurrentDay();
+      subscribeCurrentDate();
     });
 
     nextDayBtn.addEventListener('click', () => {
       currentDateStr = shiftDateStr(currentDateStr, 1);
-      loadCurrentDay();
+      subscribeCurrentDate();
     });
 
     datePickerInput.addEventListener('change', () => {
       if (datePickerInput.value) {
         currentDateStr = datePickerInput.value;
-        loadCurrentDay();
+        subscribeCurrentDate();
       }
     });
 
-    document.getElementById('openAddModalBtn').addEventListener('click', () => openAddModal('left'));
-    document.getElementById('emptyAddBtn').addEventListener('click', () => openAddModal('left'));
+    roomCodeBtn.addEventListener('click', openRoomModal);
+    document.getElementById('closeRoomBtn').addEventListener('click', closeRoomModal);
+    roomModal.addEventListener('click', (e) => {
+      if (e.target === roomModal) closeRoomModal();
+    });
+
+    shareRoomBtn.addEventListener('click', shareRoomInvite);
+    document.getElementById('copyRoomLinkInModalBtn').addEventListener('click', shareRoomInvite);
+
+    roomForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nextRoom = RekapanDB.sanitizeRoomId(roomCodeInput.value);
+      closeRoomModal();
+      await subscribeRoom(nextRoom);
+      showToast(`Masuk ke Room: ${nextRoom} 🔗`);
+    });
+
+    document.getElementById('openAddModalBtn').addEventListener('click', () => startDirectCameraCapture());
+    document.getElementById('emptyAddBtn').addEventListener('click', () => startDirectCameraCapture());
 
     document.querySelectorAll('[data-quick-person]').forEach((btn) => {
-      btn.addEventListener('click', () => openAddModal(btn.dataset.quickPerson));
+      btn.addEventListener('click', () => startDirectCameraCapture(btn.dataset.quickPerson));
     });
 
     document.getElementById('closeEntryModalBtn').addEventListener('click', closeEntryModal);
@@ -703,24 +789,14 @@
       if (e.target === entryModal) closeEntryModal();
     });
 
-    // Camera & gallery triggers
-    document.getElementById('triggerRearCamBtn').addEventListener('click', () => {
-      cameraRearInput.value = '';
-      cameraRearInput.click();
+    // Direct camera & retake trigger
+    retakePhotoBtn.addEventListener('click', () => {
+      isRetakingInModal = true;
+      cameraInput.value = '';
+      cameraInput.click();
     });
-    document.getElementById('triggerFrontCamBtn').addEventListener('click', () => {
-      cameraFrontInput.value = '';
-      cameraFrontInput.click();
-    });
-    document.getElementById('triggerGalleryBtn').addEventListener('click', () => {
-      galleryInput.value = '';
-      galleryInput.click();
-    });
-    document.getElementById('triggerWebcamBtn').addEventListener('click', openWebcamModal);
 
-    cameraRearInput.addEventListener('change', (e) => handleFilePicked(e.target.files[0]));
-    cameraFrontInput.addEventListener('change', (e) => handleFilePicked(e.target.files[0]));
-    galleryInput.addEventListener('change', (e) => handleFilePicked(e.target.files[0]));
+    cameraInput.addEventListener('change', (e) => handleFilePicked(e.target.files[0]));
 
     // Live preview updates
     captionInput.addEventListener('input', renderLivePreview);
@@ -756,6 +832,7 @@
     // Save entry
     entryForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (isSaving) return;
       if (!draft.photoDataUrl) {
         showToast('Ambil atau pilih foto dulu ya! 📸');
         return;
@@ -766,6 +843,10 @@
         captionInput.focus();
         return;
       }
+
+      isSaving = true;
+      saveEntryBtn.disabled = true;
+      saveEntryBtn.textContent = 'Menyimpan...';
 
       const record = {
         id: draft.id || `rec-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -782,30 +863,31 @@
         createdAt: draft.createdAt || Date.now(),
       };
 
-      await RekapanDB.saveEntry(record);
-      RekapanDB.markDemoDismissed();
-      closeEntryModal();
-      await loadCurrentDay();
-      showToast('Tersimpan ke rekapan! ✨');
+      try {
+        await RekapanDB.saveEntry(currentRoomId, record);
+        RekapanDB.setPreferredPerson(record.person);
+        RekapanDB.markDemoDismissed(currentRoomId);
+        closeEntryModal();
+        showToast('Tersimpan & tersinkron! ✨');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menyimpan ke cloud. Cek koneksi / ukuran foto.');
+      } finally {
+        isSaving = false;
+        saveEntryBtn.disabled = false;
+        saveEntryBtn.textContent = 'Simpan Rekapan ✨';
+      }
     });
 
     deleteEntryBtn.addEventListener('click', async () => {
       if (!draft.id) return;
-      await RekapanDB.deleteEntry(draft.id);
-      closeEntryModal();
-      await loadCurrentDay();
-      showToast('Momen dihapus');
-    });
-
-    // Webcam controls
-    document.getElementById('closeWebcamBtn').addEventListener('click', closeWebcamModal);
-    document.getElementById('snapWebcamBtn').addEventListener('click', snapFromWebcam);
-    document.getElementById('switchWebcamFacingBtn').addEventListener('click', () => {
-      webcamFacing = webcamFacing === 'environment' ? 'user' : 'environment';
-      startWebcam();
-    });
-    webcamModal.addEventListener('click', (e) => {
-      if (e.target === webcamModal) closeWebcamModal();
+      try {
+        await RekapanDB.deleteEntry(currentRoomId, draft.id);
+        closeEntryModal();
+        showToast('Momen dihapus');
+      } catch {
+        showToast('Gagal menghapus momen');
+      }
     });
 
     // Detail modal
@@ -856,10 +938,10 @@
       });
     });
 
-    settingsForm.addEventListener('submit', (e) => {
+    settingsForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const activeModeBtn = layoutModeSegmented.querySelector('.seg-btn.active');
-      settings = {
+      const nextSettings = {
         boardTitle: boardTitleInput.value.trim() || 'REKAPAN HARI INI',
         layoutMode: activeModeBtn ? activeModeBtn.dataset.mode : 'two',
         leftName: leftNameInput.value.trim() || 'KAMU',
@@ -867,24 +949,28 @@
         rightName: rightNameInput.value.trim() || 'AKU',
         rightEmoji: rightEmojiInput.value.trim() || '👧',
       };
-      RekapanDB.saveSettings(settings);
-      closeSettingsModal();
-      renderBoard();
-      showToast('Pengaturan disimpan ✅');
+      try {
+        await RekapanDB.saveRoomSettings(currentRoomId, nextSettings);
+        settings = nextSettings;
+        closeSettingsModal();
+        renderBoard();
+        showToast('Pengaturan papan disinkronkan ✅');
+      } catch {
+        showToast('Gagal menyimpan pengaturan ke cloud');
+      }
     });
 
     // Clear demo entries
     clearDemoBtn.addEventListener('click', async () => {
-      await RekapanDB.clearDemoEntries();
-      await loadCurrentDay();
+      await RekapanDB.clearDemoEntries(currentRoomId);
       showToast('Contoh dibersihkan. Yuk rekam harimu!');
     });
 
     // Escape closes active modal
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      if (!webcamModal.classList.contains('hidden')) closeWebcamModal();
-      else if (!detailModal.classList.contains('hidden')) closeDetailModal();
+      if (!detailModal.classList.contains('hidden')) closeDetailModal();
+      else if (!roomModal.classList.contains('hidden')) closeRoomModal();
       else if (!settingsModal.classList.contains('hidden')) closeSettingsModal();
       else if (!entryModal.classList.contains('hidden')) closeEntryModal();
     });
@@ -893,8 +979,7 @@
   // Init
   async function init() {
     bindEvents();
-    await seedDemoIfFirstTime();
-    await loadCurrentDay();
+    await subscribeRoom(currentRoomId);
   }
 
   init();

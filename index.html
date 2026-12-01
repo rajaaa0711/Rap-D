@@ -43,6 +43,19 @@
         </div>
       </div>
 
+      <!-- Room & Live Sync Bar -->
+      <div class="room-bar">
+        <button type="button" class="room-pill" id="roomCodeBtn" title="Klik untuk ganti atau gabung room lain">
+          <span class="sync-dot" id="syncDot" aria-hidden="true"></span>
+          <span>Room: <strong id="roomCodeText">kita</strong></span>
+          <span class="room-edit-tag">Ganti</span>
+        </button>
+        <button type="button" class="share-room-btn" id="shareRoomBtn" title="Salin link room untuk dibuka di HP pasangan">
+          <span aria-hidden="true">🔗</span>
+          <span>Kirim ke HP Dia</span>
+        </button>
+      </div>
+
       <h1 class="main-title">
         <span class="sparkle" aria-hidden="true">✨</span>
         <span id="boardTitleText">REKAPAN HARI INI</span>
@@ -112,10 +125,8 @@
     </footer>
   </div>
 
-  <!-- Hidden file inputs for direct mobile camera & gallery -->
-  <input type="file" id="cameraRearInput" accept="image/*" capture="environment" class="sr-only" />
-  <input type="file" id="cameraFrontInput" accept="image/*" capture="user" class="sr-only" />
-  <input type="file" id="galleryInput" accept="image/*" class="sr-only" />
+  <!-- Hidden file input for direct mobile camera -->
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" class="sr-only" />
 
   <!-- Add / Edit Activity Modal (Bottom Sheet on Mobile) -->
   <div class="modal-backdrop hidden" id="entryModal" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
@@ -129,32 +140,13 @@
       <form id="entryForm" class="entry-form">
         <input type="hidden" id="entryIdInput" />
 
-        <!-- Step 1: Capture / Pick Photo -->
-        <div class="capture-strip" id="captureButtonsGroup">
-          <button type="button" class="capture-btn capture-btn--cam" id="triggerRearCamBtn">
-            <span class="capture-btn__icon">📸</span>
-            <span class="capture-btn__text">Foto Langsung</span>
-          </button>
-          <button type="button" class="capture-btn capture-btn--selfie" id="triggerFrontCamBtn">
-            <span class="capture-btn__icon">🤳</span>
-            <span class="capture-btn__text">Selfie</span>
-          </button>
-          <button type="button" class="capture-btn capture-btn--gallery" id="triggerGalleryBtn">
-            <span class="capture-btn__icon">🖼️</span>
-            <span class="capture-btn__text">Galeri</span>
-          </button>
-          <button type="button" class="capture-btn capture-btn--webcam" id="triggerWebcamBtn" title="Ambil dari webcam browser">
-            <span class="capture-btn__icon">🎥</span>
-            <span class="capture-btn__text">Webcam</span>
-          </button>
-        </div>
-
         <!-- Live Framed Preview -->
         <div class="preview-stage" id="previewStage">
-          <div class="preview-empty" id="previewEmptyState">
-            <p>Pilih <strong>Foto Langsung</strong> dari HP atau <strong>Galeri</strong> di atas 👆</p>
-          </div>
-          <div id="liveCardPreview" class="live-card-preview hidden"></div>
+          <div id="liveCardPreview" class="live-card-preview"></div>
+          <button type="button" class="pill-btn pill-btn--ghost retake-btn" id="retakePhotoBtn">
+            <span aria-hidden="true">📸</span>
+            <span>Foto Ulang</span>
+          </button>
         </div>
 
         <!-- Title / Caption -->
@@ -188,10 +180,10 @@
           </div>
         </div>
 
-        <!-- Pastel Accent / Variant for frames that use colors -->
+        <!-- Person & Time -->
         <div class="form-row-2">
           <div class="form-field" id="personSelectField">
-            <label class="field-label" for="personSelect">Kolom Siapa?</label>
+            <span class="field-label">Kolom Siapa?</span>
             <div class="segmented-control" id="personSegmented">
               <button type="button" class="seg-btn active" data-person="left" id="segLeftBtn">KAMU 👦</button>
               <button type="button" class="seg-btn" data-person="right" id="segRightBtn">AKU 👧</button>
@@ -220,24 +212,6 @@
     </div>
   </div>
 
-  <!-- Live Webcam Modal (Optional for Desktop / Browser) -->
-  <div class="modal-backdrop hidden" id="webcamModal" role="dialog" aria-modal="true" aria-labelledby="webcamModalTitle">
-    <div class="modal-sheet modal-sheet--compact">
-      <div class="modal-header">
-        <h2 class="modal-title" id="webcamModalTitle">Ambil Foto Kamera 🎥</h2>
-        <button type="button" class="icon-btn" id="closeWebcamBtn" aria-label="Tutup kamera">✕</button>
-      </div>
-      <div class="webcam-box">
-        <video id="webcamVideo" autoplay playsinline muted></video>
-        <p class="webcam-error hidden" id="webcamError"></p>
-      </div>
-      <div class="webcam-controls">
-        <button type="button" class="pill-btn pill-btn--ghost" id="switchWebcamFacingBtn">🔄 Putar Kamera</button>
-        <button type="button" class="cta-save" id="snapWebcamBtn">📸 Jepret!</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Card Detail Lightbox Modal -->
   <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailCaption">
     <div class="modal-sheet modal-sheet--compact">
@@ -251,6 +225,29 @@
         <button type="button" class="pill-btn pill-btn--ghost" id="detailEditBtn">✏️ Edit / Ganti Bingkai</button>
         <button type="button" class="pill-btn pill-btn--yellow" id="detailDownloadBtn">⬇️ Unduh Kartu</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Room Modal -->
+  <div class="modal-backdrop hidden" id="roomModal" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle">
+    <div class="modal-sheet modal-sheet--compact">
+      <div class="modal-header">
+        <h2 class="modal-title" id="roomModalTitle">Room Berdua 🔗</h2>
+        <button type="button" class="icon-btn" id="closeRoomBtn" aria-label="Tutup">✕</button>
+      </div>
+      <form id="roomForm" class="entry-form">
+        <p class="room-help">
+          Semua yang memakai <strong>Kode Room</strong> yang sama akan melihat dan mengisi papan yang sama secara otomatis!
+        </p>
+        <div class="form-field">
+          <label class="field-label" for="roomCodeInput">Kode Room (huruf/angka, tanpa spasi)</label>
+          <input type="text" id="roomCodeInput" class="text-input" maxlength="28" placeholder="misal: kita2026" required />
+        </div>
+        <div class="modal-footer-actions">
+          <button type="button" class="pill-btn pill-btn--ghost" id="copyRoomLinkInModalBtn">📋 Salin Link</button>
+          <button type="submit" class="cta-save">Masuk Room ✨</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -304,6 +301,9 @@
   <!-- Toast Notification -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Firebase SDK (Compat for direct browser use without build step) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="db.js"></script>
   <script src="poster.js"></script>
   <script src="app.js"></script>

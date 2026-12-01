@@ -201,6 +201,91 @@ label:focus-visible {
   background: var(--yellow);
 }
 
+/* Room & Sync Bar */
+.room-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.room-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: #FFFFFF;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-comic-sm);
+}
+
+.room-pill:hover {
+  background: var(--yellow-soft);
+}
+
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #F59E0B;
+  border: 1.5px solid var(--ink);
+  flex-shrink: 0;
+}
+
+.sync-dot.online {
+  background: #22C55E;
+}
+
+.sync-dot.error {
+  background: #EF4444;
+}
+
+.room-edit-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--sky);
+  border: 1.5px solid var(--ink);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+.share-room-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--mint);
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-comic-sm);
+}
+
+.share-room-btn:hover {
+  background: #86EFAC;
+}
+
+.share-room-btn:active,
+.room-pill:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: none;
+}
+
+.room-help {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
 .main-title {
   margin: 4px 0 0;
   font-family: var(--font-display);
@@ -888,77 +973,21 @@ label:focus-visible {
   gap: 13px;
 }
 
-/* Capture buttons strip */
-.capture-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
-}
-
-.capture-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding: 9px 4px;
-  border-radius: 14px;
-  border: 2px solid var(--ink);
-  background: #FFFFFF;
-  box-shadow: var(--shadow-comic-sm);
-  cursor: pointer;
-  transition: transform 0.1s ease, background 0.12s ease;
-}
-
-.capture-btn--cam {
-  background: var(--yellow-soft);
-}
-
-.capture-btn--selfie {
-  background: var(--pink);
-}
-
-.capture-btn--gallery {
-  background: var(--sky);
-}
-
-.capture-btn--webcam {
-  background: var(--mint);
-}
-
-.capture-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: none;
-}
-
-.capture-btn__icon {
-  font-size: 1.3rem;
-  line-height: 1;
-}
-
-.capture-btn__text {
-  font-size: 0.7rem;
-  font-weight: 800;
-  line-height: 1.1;
-  text-align: center;
-}
-
 /* Live Preview Stage */
 .preview-stage {
   background: rgba(255, 255, 255, 0.72);
   border: 2px dashed rgba(35, 31, 32, 0.35);
   border-radius: 18px;
-  padding: 14px;
+  padding: 16px 14px 12px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 130px;
+  gap: 10px;
 }
 
-.preview-empty {
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--ink-soft);
+.retake-btn {
+  font-size: 0.78rem;
 }
 
 .live-card-preview {
@@ -1176,40 +1205,6 @@ label:focus-visible {
   font-size: 0.88rem;
   box-shadow: var(--shadow-comic-sm);
   cursor: pointer;
-}
-
-/* Webcam modal */
-.webcam-box {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: 16px;
-  border: var(--border-w) solid var(--ink);
-  overflow: hidden;
-  background: #1C1917;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 12px;
-}
-
-.webcam-box video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.webcam-error {
-  color: #FEF2F2;
-  padding: 16px;
-  text-align: center;
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-.webcam-controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 /* Detail Modal */
