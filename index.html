@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF9E8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Rekapan Hari Ini — Daily Activity Journal</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23FDE047' stroke='%23231F20' stroke-width='4'/%3E%3Crect x='14' y='20' width='36' height='26' rx='6' fill='%23FBCFE8' stroke='%23231F20' stroke-width='3.5'/%3E%3Ccircle cx='32' cy='33' r='7' fill='%23BAE6FD' stroke='%23231F20' stroke-width='3.5'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-header">
+      <div class="header-utilities">
+        <div class="date-nav" role="group" aria-label="Navigasi tanggal">
+          <button type="button" class="icon-btn" id="prevDayBtn" aria-label="Hari sebelumnya" title="Hari sebelumnya">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <label class="date-pill" for="datePickerInput" title="Pilih tanggal">
+            <span id="dateLabel">Hari Ini</span>
+            <input type="date" id="datePickerInput" class="sr-date-input" aria-label="Pilih tanggal" />
+          </label>
+          <button type="button" class="icon-btn" id="nextDayBtn" aria-label="Hari berikutnya" title="Hari berikutnya">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="pill-btn pill-btn--ghost" id="exportPosterBtn" title="Simpan jadi gambar poster">
+            <span aria-hidden="true">🖼️</span>
+            <span class="hide-xs">Simpan PNG</span>
+          </button>
+          <button type="button" class="icon-btn" id="settingsBtn" aria-label="Pengaturan nama dan tata letak" title="Atur nama & mode">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <h1 class="main-title">
+        <span class="sparkle" aria-hidden="true">✨</span>
+        <span id="boardTitleText">REKAPAN HARI INI</span>
+        <span class="sparkle" aria-hidden="true">✨</span>
+      </h1>
+      <p class="subtitle-date" id="fullDateSubtitle"></p>
+
+      <!-- Sample data banner (hidden once cleared or user adds own entry) -->
+      <div class="demo-banner hidden" id="demoBanner">
+        <span>Ini contoh tampilan awal. Bisa langsung dihapus atau tambah fotomu!</span>
+        <button type="button" class="demo-clear-btn" id="clearDemoBtn">Hapus Contoh</button>
+      </div>
+    </header>
+
+    <!-- Main Journal Board -->
+    <main class="board-container" id="boardContainer">
+      <!-- Two-column layout (default, matching reference) -->
+      <div class="columns-grid" id="twoColumnBoard">
+        <section class="journal-column" aria-labelledby="colLeftHeader">
+          <div class="column-header-wrap">
+            <button type="button" class="column-badge column-badge--blue" id="colLeftHeader" data-open-settings>
+              <span id="leftPersonName">KAMU</span>
+              <span id="leftPersonEmoji" aria-hidden="true">👦</span>
+            </button>
+            <button type="button" class="quick-add-mini" data-quick-person="left" title="Tambah foto untuk kolom kiri" aria-label="Tambah foto kolom kiri">+</button>
+          </div>
+          <div class="cards-stack" id="leftCardsStack"></div>
+        </section>
+
+        <div class="column-divider" aria-hidden="true"></div>
+
+        <section class="journal-column" aria-labelledby="colRightHeader">
+          <div class="column-header-wrap">
+            <button type="button" class="column-badge column-badge--pink" id="colRightHeader" data-open-settings>
+              <span id="rightPersonName">AKU</span>
+              <span id="rightPersonEmoji" aria-hidden="true">👧</span>
+            </button>
+            <button type="button" class="quick-add-mini" data-quick-person="right" title="Tambah foto untuk kolom kanan" aria-label="Tambah foto kolom kanan">+</button>
+          </div>
+          <div class="cards-stack" id="rightCardsStack"></div>
+        </section>
+      </div>
+
+      <!-- Solo / 1-column timeline layout -->
+      <div class="solo-grid hidden" id="soloBoard">
+        <div class="cards-grid-solo" id="soloCardsGrid"></div>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-illustration" aria-hidden="true">📷✨</div>
+        <h2 class="empty-title">Belum ada momen hari ini</h2>
+        <p class="empty-desc">Foto langsung dari kamera HP, kasih judul singkat, dan pilih bingkai lucunya!</p>
+        <button type="button" class="cta-primary" id="emptyAddBtn">+ REKAM HARI INI</button>
+      </div>
+    </main>
+
+    <!-- Floating Bottom Action Bar -->
+    <footer class="bottom-dock">
+      <div class="dock-inner">
+        <span class="dock-deco dock-deco--cam" aria-hidden="true">📸</span>
+        <button type="button" class="cta-main" id="openAddModalBtn">
+          <span>+ REKAM HARI INI</span>
+        </button>
+        <span class="dock-deco dock-deco--hearts" aria-hidden="true">💕</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Hidden file inputs for direct mobile camera & gallery -->
+  <input type="file" id="cameraRearInput" accept="image/*" capture="environment" class="sr-only" />
+  <input type="file" id="cameraFrontInput" accept="image/*" capture="user" class="sr-only" />
+  <input type="file" id="galleryInput" accept="image/*" class="sr-only" />
+
+  <!-- Add / Edit Activity Modal (Bottom Sheet on Mobile) -->
+  <div class="modal-backdrop hidden" id="entryModal" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 class="modal-title" id="entryModalTitle">Rekam Momen Baru ✨</h2>
+        <button type="button" class="icon-btn" id="closeEntryModalBtn" aria-label="Tutup">✕</button>
+      </div>
+
+      <form id="entryForm" class="entry-form">
+        <input type="hidden" id="entryIdInput" />
+
+        <!-- Step 1: Capture / Pick Photo -->
+        <div class="capture-strip" id="captureButtonsGroup">
+          <button type="button" class="capture-btn capture-btn--cam" id="triggerRearCamBtn">
+            <span class="capture-btn__icon">📸</span>
+            <span class="capture-btn__text">Foto Langsung</span>
+          </button>
+          <button type="button" class="capture-btn capture-btn--selfie" id="triggerFrontCamBtn">
+            <span class="capture-btn__icon">🤳</span>
+            <span class="capture-btn__text">Selfie</span>
+          </button>
+          <button type="button" class="capture-btn capture-btn--gallery" id="triggerGalleryBtn">
+            <span class="capture-btn__icon">🖼️</span>
+            <span class="capture-btn__text">Galeri</span>
+          </button>
+          <button type="button" class="capture-btn capture-btn--webcam" id="triggerWebcamBtn" title="Ambil dari webcam browser">
+            <span class="capture-btn__icon">🎥</span>
+            <span class="capture-btn__text">Webcam</span>
+          </button>
+        </div>
+
+        <!-- Live Framed Preview -->
+        <div class="preview-stage" id="previewStage">
+          <div class="preview-empty" id="previewEmptyState">
+            <p>Pilih <strong>Foto Langsung</strong> dari HP atau <strong>Galeri</strong> di atas 👆</p>
+          </div>
+          <div id="liveCardPreview" class="live-card-preview hidden"></div>
+        </div>
+
+        <!-- Title / Caption -->
+        <div class="form-field">
+          <label class="field-label" for="captionInput">Judul / Cerita Singkat</label>
+          <input
+            type="text"
+            id="captionInput"
+            class="text-input"
+            maxlength="70"
+            placeholder="Contoh: Nyawa belum kumpul ☕"
+            required
+          />
+          <div class="quick-chips" aria-label="Contoh judul cepat">
+            <button type="button" class="chip-btn" data-caption="Nyawa belum kumpul ☕">☕ Nyawa blm kumpul</button>
+            <button type="button" class="chip-btn" data-caption="Otw dulu! 🚗">🚗 Otw dulu!</button>
+            <button type="button" class="chip-btn" data-caption="Ngerjain tugas, pusingg 💻">💻 Pusing tugas</button>
+            <button type="button" class="chip-btn" data-caption="Makan siang dluu! 🍜">🍜 Makan siang</button>
+            <button type="button" class="chip-btn" data-caption="Waktunya rebahan 🛏️">🛏️ Rebahan</button>
+          </div>
+        </div>
+
+        <!-- Varied Frame Selector -->
+        <div class="form-field">
+          <div class="field-label-row">
+            <span class="field-label">Pilih Bingkai</span>
+            <button type="button" class="random-frame-btn" id="randomFrameBtn">🎲 Acak Bingkai</button>
+          </div>
+          <div class="frame-picker" id="framePicker" role="radiogroup" aria-label="Pilih gaya bingkai">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Pastel Accent / Variant for frames that use colors -->
+        <div class="form-row-2">
+          <div class="form-field" id="personSelectField">
+            <label class="field-label" for="personSelect">Kolom Siapa?</label>
+            <div class="segmented-control" id="personSegmented">
+              <button type="button" class="seg-btn active" data-person="left" id="segLeftBtn">KAMU 👦</button>
+              <button type="button" class="seg-btn" data-person="right" id="segRightBtn">AKU 👧</button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="field-label" for="timeInput">Jam</label>
+            <input type="time" id="timeInput" class="text-input text-input--time" required />
+          </div>
+        </div>
+
+        <!-- Sticker Picker -->
+        <div class="form-field">
+          <span class="field-label">Stiker Pojok</span>
+          <div class="sticker-picker" id="stickerPicker" role="radiogroup" aria-label="Pilih stiker">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button type="button" class="btn-danger hidden" id="deleteEntryBtn">Hapus</button>
+          <button type="submit" class="cta-save" id="saveEntryBtn">Simpan Rekapan ✨</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Live Webcam Modal (Optional for Desktop / Browser) -->
+  <div class="modal-backdrop hidden" id="webcamModal" role="dialog" aria-modal="true" aria-labelledby="webcamModalTitle">
+    <div class="modal-sheet modal-sheet--compact">
+      <div class="modal-header">
+        <h2 class="modal-title" id="webcamModalTitle">Ambil Foto Kamera 🎥</h2>
+        <button type="button" class="icon-btn" id="closeWebcamBtn" aria-label="Tutup kamera">✕</button>
+      </div>
+      <div class="webcam-box">
+        <video id="webcamVideo" autoplay playsinline muted></video>
+        <p class="webcam-error hidden" id="webcamError"></p>
+      </div>
+      <div class="webcam-controls">
+        <button type="button" class="pill-btn pill-btn--ghost" id="switchWebcamFacingBtn">🔄 Putar Kamera</button>
+        <button type="button" class="cta-save" id="snapWebcamBtn">📸 Jepret!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card Detail Lightbox Modal -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailCaption">
+    <div class="modal-sheet modal-sheet--compact">
+      <div class="modal-header">
+        <span class="detail-meta" id="detailMeta">08:15</span>
+        <button type="button" class="icon-btn" id="closeDetailBtn" aria-label="Tutup">✕</button>
+      </div>
+      <div class="detail-card-wrap" id="detailCardWrap"></div>
+      <p class="detail-caption-hidden sr-only" id="detailCaption"></p>
+      <div class="detail-actions">
+        <button type="button" class="pill-btn pill-btn--ghost" id="detailEditBtn">✏️ Edit / Ganti Bingkai</button>
+        <button type="button" class="pill-btn pill-btn--yellow" id="detailDownloadBtn">⬇️ Unduh Kartu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-sheet modal-sheet--compact">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsModalTitle">Atur Papan Rekapan ⚙️</h2>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Tutup">✕</button>
+      </div>
+
+      <form id="settingsForm" class="entry-form">
+        <div class="form-field">
+          <label class="field-label" for="boardTitleInput">Judul Atas</label>
+          <input type="text" id="boardTitleInput" class="text-input" maxlength="28" placeholder="REKAPAN HARI INI" />
+        </div>
+
+        <div class="form-field">
+          <span class="field-label">Mode Tampilan</span>
+          <div class="segmented-control" id="layoutModeSegmented">
+            <button type="button" class="seg-btn active" data-mode="two">2 Kolom (Couple/Bestie)</button>
+            <button type="button" class="seg-btn" data-mode="solo">1 Kolom (Solo)</button>
+          </div>
+        </div>
+
+        <div id="twoColSettingsFields" class="form-row-2">
+          <div class="form-field">
+            <label class="field-label" for="leftNameInput">Nama Kolom Kiri</label>
+            <div class="inline-emoji-input">
+              <input type="text" id="leftEmojiInput" class="text-input emoji-input" maxlength="4" value="👦" aria-label="Emoji kiri" />
+              <input type="text" id="leftNameInput" class="text-input" maxlength="12" value="KAMU" />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="field-label" for="rightNameInput">Nama Kolom Kanan</label>
+            <div class="inline-emoji-input">
+              <input type="text" id="rightEmojiInput" class="text-input emoji-input" maxlength="4" value="👧" aria-label="Emoji kanan" />
+              <input type="text" id="rightNameInput" class="text-input" maxlength="12" value="AKU" />
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button type="submit" class="cta-save">Simpan Pengaturan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="db.js"></script>
+  <script src="poster.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

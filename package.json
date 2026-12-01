@@ -1,0 +1,10 @@
+{
+  "name": "rekapan-hari-ini",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Daily activity photo journal dengan bingkai bervariasi",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "start": "node dev-server.js"
+  }
+}

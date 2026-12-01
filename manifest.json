@@ -1,0 +1,16 @@
+{
+  "name": "Rekapan Hari Ini",
+  "short_name": "Rekapan",
+  "description": "Daily activity photo journal dengan bingkai bervariasi langsung dari kamera HP.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFF9E8",
+  "theme_color": "#FFF9E8",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23FDE047' stroke='%23231F20' stroke-width='6'/%3E%3Crect x='24' y='38' width='80' height='58' rx='12' fill='%23FBCFE8' stroke='%23231F20' stroke-width='6'/%3E%3Ccircle cx='64' cy='67' r='16' fill='%23BAE6FD' stroke='%23231F20' stroke-width='6'/%3E%3Crect x='46' y='26' width='36' height='14' rx='6' fill='%23FFFFFF' stroke='%23231F20' stroke-width='5'/%3E%3C/svg%3E",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
+    }
+  ]
+}
