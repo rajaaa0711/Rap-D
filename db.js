@@ -20,11 +20,13 @@ const FIREBASE_CONFIG = {
 
 const DEFAULT_SETTINGS = {
   boardTitle: 'REKAPAN HARI INI',
-  layoutMode: 'two', // 'two' | 'solo'
+  layoutMode: 'two', // 'two' | 'three' | 'solo'
   leftName: 'KAMU',
   leftEmoji: '👦',
   rightName: 'AKU',
   rightEmoji: '👧',
+  thirdName: 'TEMAN',
+  thirdEmoji: '🧑',
 };
 
 let firestoreDb = null;
@@ -76,11 +78,13 @@ function setSavedRoomId(roomId) {
 
 function getPreferredPerson() {
   const val = localStorage.getItem(MY_PERSON_KEY);
-  return val === 'right' ? 'right' : 'left';
+  if (val === 'right' || val === 'third') return val;
+  return 'left';
 }
 
 function setPreferredPerson(person) {
-  localStorage.setItem(MY_PERSON_KEY, person === 'right' ? 'right' : 'left');
+  const safe = person === 'right' || person === 'third' ? person : 'left';
+  localStorage.setItem(MY_PERSON_KEY, safe);
 }
 
 // Local IndexedDB cache (works offline & as backup)

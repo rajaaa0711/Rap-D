@@ -405,6 +405,8 @@
         ? '#F59E0B'
         : entry.person === 'right'
         ? PASTEL_COLORS.pink
+        : entry.person === 'third'
+        ? PASTEL_COLORS.mint
         : PASTEL_COLORS.sky;
     roundRectPath(ctx, pillX, pillY, pillW, 28, 14);
     ctx.fill();
@@ -487,16 +489,19 @@
       throw new Error('Belum ada foto untuk disimpan hari ini.');
     }
 
-    const posterW = 920;
-    const colW = 390;
-    const gap = 38;
-    const leftX = (posterW - (colW * 2 + gap)) / 2;
-    const rightX = leftX + colW + gap;
+    const isThree = settings.layoutMode === 'three';
+    const posterW = isThree ? 1240 : 920;
+    const colW = isThree ? 360 : 390;
+    const gap = isThree ? 34 : 38;
+    const leftX = isThree ? (posterW - (colW * 3 + gap * 2)) / 2 : (posterW - (colW * 2 + gap)) / 2;
+    const midX = leftX + colW + gap;
+    const rightX = isThree ? midX + colW + gap : leftX + colW + gap;
 
     // Estimate height generously first, then crop to exact used height
     const maxRows = Math.max(
       entries.filter((e) => e.person === 'left').length,
-      entries.filter((e) => e.person !== 'left').length,
+      entries.filter((e) => e.person === 'right').length,
+      entries.filter((e) => e.person === 'third').length,
       Math.ceil(entries.length / 2)
     );
     const estHeight = Math.max(760, 240 + maxRows * 420);
@@ -557,38 +562,60 @@
         ctx.restore();
       };
 
-      drawBadge(leftX + colW / 2, `${settings.leftName} ${settings.leftEmoji}`, PASTEL_COLORS.sky, -0.02);
-      drawBadge(rightX + colW / 2, `${settings.rightName} ${settings.rightEmoji}`, PASTEL_COLORS.pink, 0.02);
+      const drawVerticalDivider = (dx) => {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(35,31,32,0.28)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([10, 10]);
+        ctx.beginPath();
+        ctx.moveTo(dx, 140);
+        ctx.lineTo(dx, estHeight - 40);
+        ctx.stroke();
+        ctx.restore();
+      };
 
-      // Center dashed divider
-      ctx.save();
-      ctx.strokeStyle = 'rgba(35,31,32,0.28)';
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([10, 10]);
-      ctx.beginPath();
-      ctx.moveTo(posterW / 2, 140);
-      ctx.lineTo(posterW / 2, estHeight - 40);
-      ctx.stroke();
-      ctx.restore();
+      const renderColumn = async (colEntries, colX, startAngleSign) => {
+        let cy = 212;
+        for (let i = 0; i < colEntries.length; i++) {
+          const angle = (i % 2 === 0 ? 1 : -1) * startAngleSign * 0.013;
+          const h = await drawCardOnCanvas(ctx, colEntries[i], colX, cy, colW, angle);
+          cy += h + 34;
+        }
+        return cy;
+      };
 
-      const leftEntries = entries.filter((e) => e.person === 'left');
-      const rightEntries = entries.filter((e) => e.person !== 'left');
+      if (isThree) {
+        drawBadge(leftX + colW / 2, `${settings.leftName} ${settings.leftEmoji}`, PASTEL_COLORS.sky, -0.02);
+        drawBadge(
+          midX + colW / 2,
+          `${settings.rightName} ${settings.rightEmoji}`,
+          PASTEL_COLORS.pink,
+          0.015
+        );
+        drawBadge(
+          rightX + colW / 2,
+          `${settings.thirdName || 'TEMAN'} ${settings.thirdEmoji || '🧑'}`,
+          PASTEL_COLORS.mint,
+          -0.015
+        );
 
-      let yLeft = 212;
-      for (let i = 0; i < leftEntries.length; i++) {
-        const angle = i % 2 === 0 ? -0.014 : 0.012;
-        const h = await drawCardOnCanvas(ctx, leftEntries[i], leftX, yLeft, colW, angle);
-        yLeft += h + 34;
+        drawVerticalDivider(leftX + colW + gap / 2);
+        drawVerticalDivider(midX + colW + gap / 2);
+
+        const y1 = await renderColumn(entries.filter((e) => e.person === 'left'), leftX, -1);
+        const y2 = await renderColumn(entries.filter((e) => e.person === 'right'), midX, 1);
+        const y3 = await renderColumn(entries.filter((e) => e.person === 'third'), rightX, -1);
+        finalBottom = Math.max(y1, y2, y3, 260) + 26;
+      } else {
+        drawBadge(leftX + colW / 2, `${settings.leftName} ${settings.leftEmoji}`, PASTEL_COLORS.sky, -0.02);
+        drawBadge(rightX + colW / 2, `${settings.rightName} ${settings.rightEmoji}`, PASTEL_COLORS.pink, 0.02);
+
+        drawVerticalDivider(posterW / 2);
+
+        const yLeft = await renderColumn(entries.filter((e) => e.person === 'left'), leftX, -1);
+        const yRight = await renderColumn(entries.filter((e) => e.person !== 'left'), rightX, 1);
+        finalBottom = Math.max(yLeft, yRight, 260) + 26;
       }
-
-      let yRight = 212;
-      for (let i = 0; i < rightEntries.length; i++) {
-        const angle = i % 2 === 0 ? 0.014 : -0.012;
-        const h = await drawCardOnCanvas(ctx, rightEntries[i], rightX, yRight, colW, angle);
-        yRight += h + 34;
-      }
-
-      finalBottom = Math.max(yLeft, yRight, 260) + 26;
     }
 
     // Crop canvas to exact content height

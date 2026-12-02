@@ -82,6 +82,10 @@ label:focus-visible {
   flex-direction: column;
 }
 
+.app-shell.mode-three {
+  max-width: 960px;
+}
+
 /* Top Header */
 .top-header {
   display: flex;
@@ -355,6 +359,41 @@ label:focus-visible {
   align-items: start;
 }
 
+.columns-grid.mode-three {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.columns-grid.mode-three .column-divider {
+  display: none;
+}
+
+.columns-grid.mode-three .cards-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 10px;
+}
+
+@media (min-width: 640px) {
+  .columns-grid.mode-three {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2px minmax(0, 1fr) 2px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .columns-grid.mode-three .column-divider {
+    display: block;
+  }
+
+  .columns-grid.mode-three .cards-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+}
+
 .column-divider {
   width: 2px;
   min-height: 260px;
@@ -407,6 +446,11 @@ label:focus-visible {
 
 .column-badge--blue {
   background: var(--sky);
+}
+
+.column-badge--mint {
+  background: var(--mint);
+  transform: rotate(-0.8deg);
 }
 
 .column-badge:hover {
@@ -518,6 +562,10 @@ label:focus-visible {
 
 .activity-card[data-person="right"] .card-time-pill {
   background: var(--pink);
+}
+
+.activity-card[data-person="third"] .card-time-pill {
+  background: var(--mint);
 }
 
 /* Photo box */
@@ -1655,14 +1703,21 @@ label:focus-visible {
   padding: 3px;
 }
 
+.segmented-control--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .seg-btn {
   padding: 7px 6px;
   border-radius: 8px;
   border: none;
   background: transparent;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 800;
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .seg-btn.active {
@@ -1672,6 +1727,10 @@ label:focus-visible {
 
 .seg-btn[data-person="right"].active {
   background: var(--pink);
+}
+
+.seg-btn[data-person="third"].active {
+  background: var(--mint);
 }
 
 /* Sticker Picker */

@@ -68,9 +68,9 @@
           <span class="room-edit-tag">Ganti</span>
         </button>
         <button type="button" class="share-room-btn" id="shareRoomBtn"
-          title="Salin link room untuk dibuka di HP pasangan">
+          title="Salin link room untuk dibuka di HP teman atau pasangan">
           <span aria-hidden="true">🔗</span>
-          <span>Kirim ke HP Dia</span>
+          <span>Kirim Link</span>
         </button>
       </div>
 
@@ -84,7 +84,7 @@
 
     <!-- Main Journal Board -->
     <main class="board-container" id="boardContainer">
-      <!-- Two-column layout (default, matching reference) -->
+      <!-- Two / Three column layout -->
       <div class="columns-grid" id="twoColumnBoard">
         <section class="journal-column" aria-labelledby="colLeftHeader">
           <div class="column-header-wrap">
@@ -92,8 +92,8 @@
               <span id="leftPersonName">KAMU</span>
               <span id="leftPersonEmoji" aria-hidden="true">👦</span>
             </button>
-            <button type="button" class="quick-add-mini" data-quick-person="left" title="Tambah foto untuk kolom kiri"
-              aria-label="Tambah foto kolom kiri">+</button>
+            <button type="button" class="quick-add-mini" data-quick-person="left" title="Tambah foto kolom 1"
+              aria-label="Tambah foto kolom 1">+</button>
           </div>
           <div class="cards-stack" id="leftCardsStack"></div>
         </section>
@@ -106,10 +106,24 @@
               <span id="rightPersonName">AKU</span>
               <span id="rightPersonEmoji" aria-hidden="true">👧</span>
             </button>
-            <button type="button" class="quick-add-mini" data-quick-person="right" title="Tambah foto untuk kolom kanan"
-              aria-label="Tambah foto kolom kanan">+</button>
+            <button type="button" class="quick-add-mini" data-quick-person="right" title="Tambah foto kolom 2"
+              aria-label="Tambah foto kolom 2">+</button>
           </div>
           <div class="cards-stack" id="rightCardsStack"></div>
+        </section>
+
+        <div class="column-divider hidden" id="thirdColumnDivider" aria-hidden="true"></div>
+
+        <section class="journal-column hidden" id="thirdColumnSection" aria-labelledby="colThirdHeader">
+          <div class="column-header-wrap">
+            <button type="button" class="column-badge column-badge--mint" id="colThirdHeader" data-open-settings>
+              <span id="thirdPersonName">TEMAN</span>
+              <span id="thirdPersonEmoji" aria-hidden="true">🧑</span>
+            </button>
+            <button type="button" class="quick-add-mini" data-quick-person="third" title="Tambah foto kolom 3"
+              aria-label="Tambah foto kolom 3">+</button>
+          </div>
+          <div class="cards-stack" id="thirdCardsStack"></div>
         </section>
       </div>
 
@@ -207,6 +221,7 @@
             <div class="segmented-control" id="personSegmented">
               <button type="button" class="seg-btn active" data-person="left" id="segLeftBtn">KAMU 👦</button>
               <button type="button" class="seg-btn" data-person="right" id="segRightBtn">AKU 👧</button>
+              <button type="button" class="seg-btn hidden" data-person="third" id="segThirdBtn">TEMAN 🧑</button>
             </div>
           </div>
 
@@ -297,29 +312,39 @@
 
         <div class="form-field">
           <span class="field-label">Mode Tampilan</span>
-          <div class="segmented-control" id="layoutModeSegmented">
-            <button type="button" class="seg-btn active" data-mode="two">2 Kolom (Couple/Bestie)</button>
-            <button type="button" class="seg-btn" data-mode="solo">1 Kolom (Solo)</button>
+          <div class="segmented-control segmented-control--3" id="layoutModeSegmented">
+            <button type="button" class="seg-btn" data-mode="solo">1 Orang</button>
+            <button type="button" class="seg-btn active" data-mode="two">2 Orang</button>
+            <button type="button" class="seg-btn" data-mode="three">3 Orang</button>
           </div>
         </div>
 
         <div id="twoColSettingsFields" class="form-row-2">
           <div class="form-field">
-            <label class="field-label" for="leftNameInput">Nama Kolom Kiri</label>
+            <label class="field-label" for="leftNameInput">Nama Orang 1</label>
             <div class="inline-emoji-input">
               <input type="text" id="leftEmojiInput" class="text-input emoji-input" maxlength="4" value="👦"
-                aria-label="Emoji kiri" />
+                aria-label="Emoji orang 1" />
               <input type="text" id="leftNameInput" class="text-input" maxlength="12" value="KAMU" />
             </div>
           </div>
 
           <div class="form-field">
-            <label class="field-label" for="rightNameInput">Nama Kolom Kanan</label>
+            <label class="field-label" for="rightNameInput">Nama Orang 2</label>
             <div class="inline-emoji-input">
               <input type="text" id="rightEmojiInput" class="text-input emoji-input" maxlength="4" value="👧"
-                aria-label="Emoji kanan" />
+                aria-label="Emoji orang 2" />
               <input type="text" id="rightNameInput" class="text-input" maxlength="12" value="AKU" />
             </div>
+          </div>
+        </div>
+
+        <div id="thirdPersonSettingsField" class="form-field hidden">
+          <label class="field-label" for="thirdNameInput">Nama Orang 3</label>
+          <div class="inline-emoji-input">
+            <input type="text" id="thirdEmojiInput" class="text-input emoji-input" maxlength="4" value="🧑"
+              aria-label="Emoji orang 3" />
+            <input type="text" id="thirdNameInput" class="text-input" maxlength="12" value="TEMAN" />
           </div>
         </div>
 
