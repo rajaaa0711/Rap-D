@@ -596,21 +596,8 @@ label:focus-visible {
   transform: scale(1.04);
 }
 
-.reaction-pill[data-react="star"].active {
-  background: var(--yellow);
-  color: var(--ink);
-  box-shadow: 1.5px 1.5px 0 var(--ink);
-  transform: scale(1.06);
-}
-
 .frame-film .reaction-pill[data-react="heart"].active {
   background: var(--pink);
-  color: var(--ink);
-  border-color: var(--ink);
-}
-
-.frame-film .reaction-pill[data-react="star"].active {
-  background: var(--yellow);
   color: var(--ink);
   border-color: var(--ink);
 }
@@ -825,6 +812,474 @@ label:focus-visible {
   left: auto;
   background: var(--peach);
   transform: rotate(6deg);
+}
+
+/* --- FRAME 7: CLASSIC POLAROID (Washi + Hearts/Stars) --- */
+.frame-polaroid .card-inner {
+  background: #FFFFFF;
+  border-radius: 6px;
+  padding: 15px 11px 12px;
+  box-shadow: var(--shadow-comic);
+}
+
+.frame-polaroid .card-inner::before,
+.frame-polaroid .card-inner::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  width: 46px;
+  height: 15px;
+  border: 1.5px solid var(--ink);
+  z-index: 4;
+}
+
+.frame-polaroid .card-inner::before {
+  left: 26%;
+  background: repeating-linear-gradient(
+    55deg,
+    #FBCFE8,
+    #FBCFE8 5px,
+    #FDE68A 5px,
+    #FDE68A 10px,
+    #BAE6FD 10px,
+    #BAE6FD 15px,
+    #BBF7D0 15px,
+    #BBF7D0 20px
+  );
+  transform: rotate(-10deg);
+}
+
+.frame-polaroid .card-inner::after {
+  right: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #FED7AA,
+    #FED7AA 5px,
+    #FDBA74 5px,
+    #FDBA74 10px
+  );
+  transform: rotate(22deg);
+}
+
+.frame-polaroid .card-photo-wrap {
+  border-radius: 3px;
+}
+
+.frame-polaroid .card-time-pill {
+  top: 8px;
+  left: 8px;
+  background: var(--yellow-soft);
+}
+
+.polaroid-doodles {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  line-height: 1;
+  padding: 0 2px;
+  user-select: none;
+}
+
+/* --- FRAME 8: RETRO BROWSER (OUR DAY.exe) --- */
+.frame-browser .card-inner {
+  background: linear-gradient(135deg, #FEF9C3 0%, #FCE7F3 50%, #E0F2FE 100%);
+  border-radius: 8px;
+  padding: 0 10px 11px;
+  overflow: hidden;
+  box-shadow: 4px 4px 0 #BAE6FD, 4px 4px 0 2px var(--ink);
+}
+
+.browser-bar {
+  margin: 0 -10px 4px;
+  padding: 6px 8px;
+  background: #E9D5FF;
+  border-bottom: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.browser-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.browser-dots i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+}
+
+.browser-dots i:nth-child(1) { background: #FDA4AF; }
+.browser-dots i:nth-child(2) { background: #FDE047; }
+.browser-dots i:nth-child(3) { background: #86EFAC; }
+
+.browser-title {
+  font-family: ui-monospace, 'Cascadia Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.frame-browser .card-time-pill {
+  top: 26px;
+  right: 8px;
+  left: auto;
+  background: #FFFFFF;
+}
+
+.frame-browser .card-photo-wrap {
+  border-radius: 4px;
+}
+
+/* --- FRAME 9: LOVE TICKET --- */
+.frame-ticket .card-inner {
+  background: linear-gradient(180deg, #FDA4AF 0%, #FDBA74 100%);
+  border-radius: 10px;
+  padding: 12px 16px 11px;
+  box-shadow: var(--shadow-comic);
+  background-image:
+    radial-gradient(circle at 0 32%, var(--bg-paper) 6px, transparent 6.5px),
+    radial-gradient(circle at 0 68%, var(--bg-paper) 6px, transparent 6.5px),
+    radial-gradient(circle at 100% 32%, var(--bg-paper) 6px, transparent 6.5px),
+    radial-gradient(circle at 100% 68%, var(--bg-paper) 6px, transparent 6.5px),
+    linear-gradient(180deg, #FDA4AF 0%, #FDBA74 100%);
+}
+
+.frame-ticket .card-inner::before {
+  content: '';
+  position: absolute;
+  inset: 5px 8px;
+  border: 1.5px dashed rgba(35, 31, 32, 0.55);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.ticket-stub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  padding: 0 2px;
+  opacity: 0.85;
+  user-select: none;
+}
+
+.frame-ticket .card-photo-wrap {
+  border-radius: 6px;
+  background: #FFFFFF;
+}
+
+.frame-ticket .card-caption {
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 6px;
+  padding: 4px 7px;
+  border: 1.5px solid rgba(35, 31, 32, 0.25);
+}
+
+.frame-ticket .card-time-pill {
+  background: #FFFFFF;
+}
+
+/* --- FRAME 10: NOTEBOOK GRID --- */
+.frame-notebook .card-inner {
+  background-color: #FFFFFF;
+  background-image:
+    radial-gradient(circle at 11px 16px, var(--ink) 3.5px, transparent 4px),
+    linear-gradient(to right, rgba(125, 211, 252, 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(125, 211, 252, 0.45) 1px, transparent 1px);
+  background-size: 100% 24px, 14px 14px, 14px 14px;
+  border-radius: 8px;
+  padding: 12px 10px 11px 24px;
+  box-shadow: var(--shadow-comic);
+}
+
+.frame-notebook .card-inner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 19px;
+  width: 1.5px;
+  background: rgba(244, 114, 182, 0.45);
+  pointer-events: none;
+}
+
+.frame-notebook .card-photo-wrap {
+  border-radius: 4px;
+}
+
+.frame-notebook .card-time-pill {
+  left: 22px;
+  background: var(--mint);
+}
+
+/* --- FRAME 11: PINK GINGHAM (Kupu & Bunga) --- */
+.frame-gingham .card-inner {
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(90deg, rgba(244, 114, 182, 0.28) 50%, transparent 50%),
+    linear-gradient(rgba(244, 114, 182, 0.28) 50%, transparent 50%);
+  background-size: 14px 14px;
+  border-radius: 8px;
+  padding: 13px 11px 11px;
+  box-shadow: var(--shadow-comic);
+}
+
+.frame-gingham .card-photo-wrap {
+  border-radius: 4px;
+  background: #FFFFFF;
+}
+
+.frame-gingham .card-caption {
+  background: rgba(255, 255, 255, 0.86);
+  border-radius: 7px;
+  padding: 4px 7px;
+  border: 1.5px solid rgba(35, 31, 32, 0.2);
+}
+
+.frame-gingham .card-time-pill {
+  background: var(--pink);
+}
+
+.gingham-top-butterfly {
+  position: absolute;
+  top: -11px;
+  right: 6px;
+  font-size: 1.15rem;
+  z-index: 4;
+  transform: rotate(14deg);
+  pointer-events: none;
+}
+
+.gingham-bottom-deco {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0 2px;
+  user-select: none;
+}
+
+/* --- FRAME 12: RETRO YELLOW TV --- */
+.frame-tv .card-inner {
+  background: linear-gradient(180deg, #FDE047 0%, #FACC15 100%);
+  border-radius: 18px;
+  padding: 11px 10px 10px;
+  box-shadow: var(--shadow-comic);
+}
+
+.tv-body-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.frame-tv .card-photo-wrap {
+  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  aspect-ratio: 4 / 3.2;
+}
+
+.tv-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+}
+
+.tv-knob {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #57534E;
+  border: 1.5px solid var(--ink);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.25);
+}
+
+.tv-grille {
+  width: 16px;
+  height: 16px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--ink) 0,
+    var(--ink) 1.5px,
+    transparent 1.5px,
+    transparent 4px
+  );
+  opacity: 0.75;
+}
+
+.frame-tv .card-caption {
+  background: rgba(255, 255, 255, 0.84);
+  border-radius: 8px;
+  padding: 4px 7px;
+  border: 1.5px solid var(--ink);
+}
+
+.frame-tv .card-time-pill {
+  background: #FFFFFF;
+}
+
+/* --- FRAME 13: POCKET DIGICAM --- */
+.frame-digicam .card-inner {
+  background-color: #FEF08A;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.78) 1.5px, transparent 1.6px);
+  background-size: 9px 9px;
+  border-radius: 14px;
+  padding: 10px 9px 10px;
+  box-shadow: var(--shadow-comic);
+}
+
+.digicam-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.digicam-lens-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #231F20;
+  border: 2px solid #FFFFFF;
+  outline: 1.5px solid var(--ink);
+}
+
+.digicam-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  gap: 6px;
+  align-items: center;
+}
+
+.frame-digicam .card-photo-wrap {
+  border-radius: 5px;
+  border: 2px solid var(--ink);
+}
+
+.digicam-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.digicam-wheel {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: #E7E5E4;
+  border: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.digicam-wheel::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--ink);
+}
+
+.digicam-mini-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.digicam-mini-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ink);
+}
+
+.frame-digicam .card-caption {
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 7px;
+  padding: 4px 7px;
+  border: 1.5px solid rgba(35, 31, 32, 0.3);
+}
+
+.frame-digicam .card-time-pill {
+  top: -11px;
+  left: 10px;
+  background: #FFFFFF;
+}
+
+/* --- FRAME 14: BEAR POLAROID --- */
+.frame-bear .card-inner {
+  background: #FEF9C3;
+  border-radius: 8px;
+  padding: 14px 11px 11px;
+  box-shadow: var(--shadow-comic);
+}
+
+.frame-bear .card-photo-wrap {
+  border-radius: 4px;
+}
+
+.frame-bear .card-time-pill {
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #FFFFFF;
+}
+
+.bear-corner-star {
+  position: absolute;
+  top: -10px;
+  left: -8px;
+  font-size: 1.25rem;
+  z-index: 4;
+  filter: drop-shadow(1px 1px 0 var(--ink));
+  pointer-events: none;
+}
+
+.bear-corner-heart {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 0.9rem;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.bear-bottom-deco {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 0 2px;
+  user-select: none;
 }
 
 /* Empty State */
@@ -1309,10 +1764,6 @@ label:focus-visible {
 
 .detail-react-btn.active-heart {
   background: var(--pink);
-}
-
-.detail-react-btn.active-star {
-  background: var(--yellow);
 }
 
 .detail-card-wrap .activity-card {

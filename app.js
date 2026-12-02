@@ -2,12 +2,19 @@
 
 (function () {
   const FRAMES = [
-    { id: 'comic', label: 'Komik', icon: '💬' },
-    { id: 'washi', label: 'Washi Tape', icon: '🩹' },
-    { id: 'pastel', label: 'Instax Pastel', icon: '🎨' },
-    { id: 'film', label: 'Retro Film', icon: '🎞️' },
-    { id: 'doodle', label: 'Doodle', icon: '✏️' },
+    { id: 'polaroid', label: 'Polaroid', icon: '📷' },
+    { id: 'browser', label: 'Retro OS', icon: '💻' },
+    { id: 'ticket', label: 'Love Ticket', icon: '🎟️' },
+    { id: 'notebook', label: 'Notebook', icon: '📓' },
+    { id: 'gingham', label: 'Gingham', icon: '🦋' },
+    { id: 'tv', label: 'TV Retro', icon: '📺' },
+    { id: 'digicam', label: 'Digicam', icon: '📸' },
+    { id: 'bear', label: 'Bear Card', icon: '🧸' },
+    { id: 'film', label: 'Film Strip', icon: '🎞️' },
     { id: 'stamp', label: 'Perangko', icon: '📮' },
+    { id: 'comic', label: 'Komik', icon: '💬' },
+    { id: 'pastel', label: 'Pastel', icon: '🎨' },
+    { id: 'doodle', label: 'Doodle', icon: '✏️' },
   ];
 
   const PASTELS = ['sky', 'pink', 'yellow', 'mint', 'lavender'];
@@ -109,8 +116,6 @@
   const detailHeartBtn = document.getElementById('detailHeartBtn');
   const detailHeartIcon = document.getElementById('detailHeartIcon');
   const detailHeartText = document.getElementById('detailHeartText');
-  const detailStarBtn = document.getElementById('detailStarBtn');
-  const detailStarIcon = document.getElementById('detailStarIcon');
 
   // Room modal refs
   const roomModal = document.getElementById('roomModal');
@@ -254,24 +259,97 @@
     }
 
     const reactions = entry.reactions || { heart: false, star: false };
+    const frameId = entry.frame || 'comic';
+
+    const browserHeader =
+      frameId === 'browser'
+        ? `<div class="browser-bar" aria-hidden="true">
+            <span class="browser-dots"><i></i><i></i><i></i></span>
+            <span class="browser-title">OUR DAY.exe</span>
+          </div>`
+        : '';
+
+    const ticketTop =
+      frameId === 'ticket'
+        ? `<div class="ticket-stub-row" aria-hidden="true"><span>♥ ADMIT ONE</span><span>LOVE ♥</span></div>`
+        : '';
+
+    const polaroidDoodles =
+      frameId === 'polaroid'
+        ? `<div class="polaroid-doodles" aria-hidden="true"><span>💗✨</span><span>⭐💖</span></div>`
+        : '';
+
+    const ginghamTop =
+      frameId === 'gingham'
+        ? `<span class="gingham-top-butterfly" aria-hidden="true">🦋</span>`
+        : '';
+    const ginghamBottom =
+      frameId === 'gingham'
+        ? `<div class="gingham-bottom-deco" aria-hidden="true"><span>🦋</span><span>🌷</span></div>`
+        : '';
+
+    const bearDecorTop =
+      frameId === 'bear'
+        ? `<span class="bear-corner-star" aria-hidden="true">⭐</span><span class="bear-corner-heart" aria-hidden="true">❤️</span>`
+        : '';
+    const bearDecorBottom =
+      frameId === 'bear'
+        ? `<div class="bear-bottom-deco" aria-hidden="true"><span>🐻</span><span>❤️⭐</span></div>`
+        : '';
+
+    const photoWrapHtml = `
+      <div class="card-photo-wrap">
+        <img src="${entry.photoDataUrl}" alt="${escapeHtml(entry.caption)}" loading="lazy" />
+        ${entry.sticker ? `<span class="card-sticker" aria-hidden="true">${escapeHtml(entry.sticker)}</span>` : ''}
+      </div>
+    `;
+
+    let middleBlockHtml = photoWrapHtml;
+    if (frameId === 'tv') {
+      middleBlockHtml = `
+        <div class="tv-body-row">
+          ${photoWrapHtml}
+          <div class="tv-controls" aria-hidden="true">
+            <span class="tv-knob"></span>
+            <span class="tv-knob"></span>
+            <span class="tv-grille"></span>
+          </div>
+        </div>
+      `;
+    } else if (frameId === 'digicam') {
+      middleBlockHtml = `
+        <div class="digicam-top-bar" aria-hidden="true">
+          <span>REC ●</span>
+          <span class="digicam-lens-dot"></span>
+        </div>
+        <div class="digicam-row">
+          ${photoWrapHtml}
+          <div class="digicam-pad" aria-hidden="true">
+            <span class="digicam-wheel"></span>
+            <span class="digicam-mini-dots"><i></i><i></i></span>
+          </div>
+        </div>
+      `;
+    }
 
     card.innerHTML = `
       <div class="card-inner">
+        ${browserHeader}
+        ${ticketTop}
+        ${ginghamTop}
+        ${bearDecorTop}
         <span class="card-time-pill">${escapeHtml(entry.time || '00:00')}</span>
-        <div class="card-photo-wrap">
-          <img src="${entry.photoDataUrl}" alt="${escapeHtml(entry.caption)}" loading="lazy" />
-          ${entry.sticker ? `<span class="card-sticker" aria-hidden="true">${escapeHtml(entry.sticker)}</span>` : ''}
-        </div>
+        ${middleBlockHtml}
         <p class="card-caption">${escapeHtml(entry.caption || 'Tanpa judul')}</p>
+        ${polaroidDoodles}
+        ${ginghamBottom}
+        ${bearDecorBottom}
         ${
           interactive
             ? `<div class="card-footer-row">
                 <button type="button" class="reaction-pill ${reactions.heart ? 'active' : ''}" data-react="heart" aria-pressed="${Boolean(reactions.heart)}" aria-label="${reactions.heart ? 'Sudah direspon' : 'Tandai direspon'}">
                   <span>${reactions.heart ? '❤️' : '🤍'}</span>
                   <span>${reactions.heart ? 'Direspon' : 'Suka'}</span>
-                </button>
-                <button type="button" class="reaction-pill ${reactions.star ? 'active' : ''}" data-react="star" aria-pressed="${Boolean(reactions.star)}" aria-label="Bintang favorit">
-                  <span>${reactions.star ? '⭐' : '☆'}</span>
                 </button>
               </div>`
             : ''
@@ -316,8 +394,6 @@
       await RekapanDB.saveEntry(currentRoomId, updated);
       if (key === 'heart' && nextVal) {
         showToast('❤️ Foto ditandai sudah direspon!');
-      } else if (key === 'star' && nextVal) {
-        showToast('⭐ Ditandai favorit!');
       }
     } catch {
       showToast('Gagal menyimpan reaksi');
@@ -622,15 +698,11 @@
 
   // Detail Lightbox Modal
   function syncDetailReactionUI(entry) {
-    const reactions = entry.reactions || { heart: false, star: false };
+    const reactions = entry.reactions || { heart: false };
     detailHeartBtn.classList.toggle('active-heart', Boolean(reactions.heart));
     detailHeartBtn.setAttribute('aria-pressed', String(Boolean(reactions.heart)));
     detailHeartIcon.textContent = reactions.heart ? '❤️' : '🤍';
     detailHeartText.textContent = reactions.heart ? 'Sudah Direspon!' : 'Tandai Direspon';
-
-    detailStarBtn.classList.toggle('active-star', Boolean(reactions.star));
-    detailStarBtn.setAttribute('aria-pressed', String(Boolean(reactions.star)));
-    detailStarIcon.textContent = reactions.star ? '⭐' : '☆';
   }
 
   function openDetailModal(entryId) {
@@ -879,9 +951,6 @@
     });
     detailHeartBtn.addEventListener('click', () => {
       if (activeDetailEntryId) toggleReaction(activeDetailEntryId, 'heart');
-    });
-    detailStarBtn.addEventListener('click', () => {
-      if (activeDetailEntryId) toggleReaction(activeDetailEntryId, 'star');
     });
     document.getElementById('detailEditBtn').addEventListener('click', () => {
       const entry = currentEntries.find((item) => item.id === activeDetailEntryId);
