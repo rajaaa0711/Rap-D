@@ -106,6 +106,11 @@
   const detailMeta = document.getElementById('detailMeta');
   const detailCardWrap = document.getElementById('detailCardWrap');
   const detailCaption = document.getElementById('detailCaption');
+  const detailHeartBtn = document.getElementById('detailHeartBtn');
+  const detailHeartIcon = document.getElementById('detailHeartIcon');
+  const detailHeartText = document.getElementById('detailHeartText');
+  const detailStarBtn = document.getElementById('detailStarBtn');
+  const detailStarIcon = document.getElementById('detailStarIcon');
 
   // Room modal refs
   const roomModal = document.getElementById('roomModal');
@@ -261,11 +266,12 @@
         ${
           interactive
             ? `<div class="card-footer-row">
-                <button type="button" class="reaction-pill ${reactions.heart ? 'active' : ''}" data-react="heart" aria-label="Suka">
-                  <span>❤️</span>
+                <button type="button" class="reaction-pill ${reactions.heart ? 'active' : ''}" data-react="heart" aria-pressed="${Boolean(reactions.heart)}" aria-label="${reactions.heart ? 'Sudah direspon' : 'Tandai direspon'}">
+                  <span>${reactions.heart ? '❤️' : '🤍'}</span>
+                  <span>${reactions.heart ? 'Direspon' : 'Suka'}</span>
                 </button>
-                <button type="button" class="reaction-pill ${reactions.star ? 'active' : ''}" data-react="star" aria-label="Bintang">
-                  <span>⭐</span>
+                <button type="button" class="reaction-pill ${reactions.star ? 'active' : ''}" data-react="star" aria-pressed="${Boolean(reactions.star)}" aria-label="Bintang favorit">
+                  <span>${reactions.star ? '⭐' : '☆'}</span>
                 </button>
               </div>`
             : ''
@@ -298,15 +304,21 @@
   async function toggleReaction(entryId, key) {
     const entry = currentEntries.find((item) => item.id === entryId);
     if (!entry) return;
+    const nextVal = !(entry.reactions && entry.reactions[key]);
     const updated = {
       ...entry,
       reactions: {
         ...(entry.reactions || { heart: false, star: false }),
-        [key]: !(entry.reactions && entry.reactions[key]),
+        [key]: nextVal,
       },
     };
     try {
       await RekapanDB.saveEntry(currentRoomId, updated);
+      if (key === 'heart' && nextVal) {
+        showToast('❤️ Foto ditandai sudah direspon!');
+      } else if (key === 'star' && nextVal) {
+        showToast('⭐ Ditandai favorit!');
+      }
     } catch {
       showToast('Gagal menyimpan reaksi');
     }
@@ -387,6 +399,7 @@
           if (updatedDetail) {
             detailCardWrap.innerHTML = '';
             detailCardWrap.appendChild(createCardElement(updatedDetail, 0, false));
+            syncDetailReactionUI(updatedDetail);
           }
         }
       },
@@ -608,6 +621,18 @@
   }
 
   // Detail Lightbox Modal
+  function syncDetailReactionUI(entry) {
+    const reactions = entry.reactions || { heart: false, star: false };
+    detailHeartBtn.classList.toggle('active-heart', Boolean(reactions.heart));
+    detailHeartBtn.setAttribute('aria-pressed', String(Boolean(reactions.heart)));
+    detailHeartIcon.textContent = reactions.heart ? '❤️' : '🤍';
+    detailHeartText.textContent = reactions.heart ? 'Sudah Direspon!' : 'Tandai Direspon';
+
+    detailStarBtn.classList.toggle('active-star', Boolean(reactions.star));
+    detailStarBtn.setAttribute('aria-pressed', String(Boolean(reactions.star)));
+    detailStarIcon.textContent = reactions.star ? '⭐' : '☆';
+  }
+
   function openDetailModal(entryId) {
     const entry = currentEntries.find((item) => item.id === entryId);
     if (!entry) return;
@@ -624,6 +649,7 @@
     detailCaption.textContent = entry.caption;
     detailCardWrap.innerHTML = '';
     detailCardWrap.appendChild(createCardElement(entry, 0, false));
+    syncDetailReactionUI(entry);
     detailModal.classList.remove('hidden');
   }
 
@@ -850,6 +876,12 @@
     document.getElementById('closeDetailBtn').addEventListener('click', closeDetailModal);
     detailModal.addEventListener('click', (e) => {
       if (e.target === detailModal) closeDetailModal();
+    });
+    detailHeartBtn.addEventListener('click', () => {
+      if (activeDetailEntryId) toggleReaction(activeDetailEntryId, 'heart');
+    });
+    detailStarBtn.addEventListener('click', () => {
+      if (activeDetailEntryId) toggleReaction(activeDetailEntryId, 'star');
     });
     document.getElementById('detailEditBtn').addEventListener('click', () => {
       const entry = currentEntries.find((item) => item.id === activeDetailEntryId);

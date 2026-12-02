@@ -568,29 +568,51 @@ label:focus-visible {
 .card-footer-row {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  min-height: 20px;
+  justify-content: space-between;
+  gap: 5px;
+  min-height: 24px;
+  margin-top: 2px;
 }
 
 .reaction-pill {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 2px 6px;
+  gap: 3px;
+  padding: 3px 8px;
   border-radius: 999px;
   border: 1.5px solid var(--ink);
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.9);
   font-size: 0.68rem;
   font-weight: 800;
   cursor: pointer;
-  line-height: 1.1;
-  transition: transform 0.1s ease, background 0.1s ease;
+  line-height: 1.15;
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
 }
 
-.reaction-pill.active {
-  background: var(--yellow-soft);
+.reaction-pill[data-react="heart"].active {
+  background: var(--pink);
+  color: var(--ink);
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+  transform: scale(1.04);
+}
+
+.reaction-pill[data-react="star"].active {
+  background: var(--yellow);
+  color: var(--ink);
+  box-shadow: 1.5px 1.5px 0 var(--ink);
   transform: scale(1.06);
+}
+
+.frame-film .reaction-pill[data-react="heart"].active {
+  background: var(--pink);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.frame-film .reaction-pill[data-react="star"].active {
+  background: var(--yellow);
+  color: var(--ink);
+  border-color: var(--ink);
 }
 
 /* --- FRAME 1: COMIC (Komik Klasik) --- */
@@ -1269,7 +1291,28 @@ label:focus-visible {
 .detail-card-wrap {
   width: 280px;
   max-width: 100%;
-  margin: 6px auto 16px;
+  margin: 6px auto 12px;
+}
+
+.detail-react-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.detail-react-btn {
+  background: #FFFFFF;
+  font-size: 0.84rem;
+}
+
+.detail-react-btn.active-heart {
+  background: var(--pink);
+}
+
+.detail-react-btn.active-star {
+  background: var(--yellow);
 }
 
 .detail-card-wrap .activity-card {
