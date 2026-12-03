@@ -74,10 +74,14 @@
   const syncDotEl = document.getElementById('syncDot');
   const shareRoomBtn = document.getElementById('shareRoomBtn');
 
+  const appShellEl = document.querySelector('.app-shell');
   const twoColumnBoardEl = document.getElementById('twoColumnBoard');
   const soloBoardEl = document.getElementById('soloBoard');
   const leftCardsStackEl = document.getElementById('leftCardsStack');
   const rightCardsStackEl = document.getElementById('rightCardsStack');
+  const thirdColumnDivider = document.getElementById('thirdColumnDivider');
+  const thirdColumnSection = document.getElementById('thirdColumnSection');
+  const thirdCardsStackEl = document.getElementById('thirdCardsStack');
   const soloCardsGridEl = document.getElementById('soloCardsGrid');
   const emptyStateEl = document.getElementById('emptyState');
 
@@ -85,6 +89,8 @@
   const leftPersonEmojiEl = document.getElementById('leftPersonEmoji');
   const rightPersonNameEl = document.getElementById('rightPersonName');
   const rightPersonEmojiEl = document.getElementById('rightPersonEmoji');
+  const thirdPersonNameEl = document.getElementById('thirdPersonName');
+  const thirdPersonEmojiEl = document.getElementById('thirdPersonEmoji');
 
   // File input (direct non-mirrored camera)
   const cameraInput = document.getElementById('cameraInput');
@@ -102,8 +108,10 @@
   const randomFrameBtn = document.getElementById('randomFrameBtn');
   const stickerPickerEl = document.getElementById('stickerPicker');
   const personSelectField = document.getElementById('personSelectField');
+  const personSegmentedEl = document.getElementById('personSegmented');
   const segLeftBtn = document.getElementById('segLeftBtn');
   const segRightBtn = document.getElementById('segRightBtn');
+  const segThirdBtn = document.getElementById('segThirdBtn');
   const timeInput = document.getElementById('timeInput');
   const deleteEntryBtn = document.getElementById('deleteEntryBtn');
   const saveEntryBtn = document.getElementById('saveEntryBtn');
@@ -128,10 +136,13 @@
   const boardTitleInput = document.getElementById('boardTitleInput');
   const layoutModeSegmented = document.getElementById('layoutModeSegmented');
   const twoColSettingsFields = document.getElementById('twoColSettingsFields');
+  const thirdPersonSettingsField = document.getElementById('thirdPersonSettingsField');
   const leftNameInput = document.getElementById('leftNameInput');
   const leftEmojiInput = document.getElementById('leftEmojiInput');
   const rightNameInput = document.getElementById('rightNameInput');
   const rightEmojiInput = document.getElementById('rightEmojiInput');
+  const thirdNameInput = document.getElementById('thirdNameInput');
+  const thirdEmojiInput = document.getElementById('thirdEmojiInput');
 
   const toastEl = document.getElementById('toast');
   let toastTimer = null;
@@ -407,15 +418,24 @@
     fullDateSubtitleEl.textContent = fullLabel;
     datePickerInput.value = currentDateStr;
 
+    const isThree = settings.layoutMode === 'three';
+    appShellEl.classList.toggle('mode-three', isThree);
+    twoColumnBoardEl.classList.toggle('mode-three', isThree);
+    thirdColumnDivider.classList.toggle('hidden', !isThree);
+    thirdColumnSection.classList.toggle('hidden', !isThree);
+
     roomCodeTextEl.textContent = currentRoomId;
     boardTitleTextEl.textContent = settings.boardTitle || 'REKAPAN HARI INI';
     leftPersonNameEl.textContent = settings.leftName || 'KAMU';
     leftPersonEmojiEl.textContent = settings.leftEmoji || '👦';
     rightPersonNameEl.textContent = settings.rightName || 'AKU';
     rightPersonEmojiEl.textContent = settings.rightEmoji || '👧';
+    thirdPersonNameEl.textContent = settings.thirdName || 'TEMAN';
+    thirdPersonEmojiEl.textContent = settings.thirdEmoji || '🧑';
 
     segLeftBtn.textContent = `${settings.leftName || 'KAMU'} ${settings.leftEmoji || '👦'}`;
     segRightBtn.textContent = `${settings.rightName || 'AKU'} ${settings.rightEmoji || '👧'}`;
+    segThirdBtn.textContent = `${settings.thirdName || 'TEMAN'} ${settings.thirdEmoji || '🧑'}`;
   }
 
   function renderBoard() {
@@ -445,9 +465,14 @@
 
     leftCardsStackEl.innerHTML = '';
     rightCardsStackEl.innerHTML = '';
+    thirdCardsStackEl.innerHTML = '';
 
+    const isThree = settings.layoutMode === 'three';
     const leftEntries = currentEntries.filter((e) => e.person === 'left');
-    const rightEntries = currentEntries.filter((e) => e.person !== 'left');
+    const rightEntries = isThree
+      ? currentEntries.filter((e) => e.person === 'right')
+      : currentEntries.filter((e) => e.person !== 'left');
+    const thirdEntries = isThree ? currentEntries.filter((e) => e.person === 'third') : [];
 
     leftEntries.forEach((entry, idx) => {
       leftCardsStackEl.appendChild(createCardElement(entry, idx, true));
@@ -455,6 +480,10 @@
 
     rightEntries.forEach((entry, idx) => {
       rightCardsStackEl.appendChild(createCardElement(entry, idx, true));
+    });
+
+    thirdEntries.forEach((entry, idx) => {
+      thirdCardsStackEl.appendChild(createCardElement(entry, idx, true));
     });
   }
 
@@ -591,9 +620,18 @@
   }
 
   function updatePersonSegmentedUI() {
-    personSelectField.classList.toggle('hidden', settings.layoutMode === 'solo');
+    const isSolo = settings.layoutMode === 'solo';
+    const isThree = settings.layoutMode === 'three';
+    if (!isThree && draft.person === 'third') {
+      draft.person = 'left';
+    }
+    personSelectField.classList.toggle('hidden', isSolo);
+    personSegmentedEl.classList.toggle('segmented-control--3', isThree);
+    segThirdBtn.classList.toggle('hidden', !isThree);
+
     segLeftBtn.classList.toggle('active', draft.person === 'left');
     segRightBtn.classList.toggle('active', draft.person === 'right');
+    segThirdBtn.classList.toggle('active', draft.person === 'third');
   }
 
   // Trigger camera directly (no photo-source menu, non-mirrored rear camera)
@@ -710,12 +748,16 @@
     if (!entry) return;
     activeDetailEntryId = entryId;
 
-    const who =
-      settings.layoutMode === 'two'
-        ? entry.person === 'right'
-          ? `${settings.rightName} ${settings.rightEmoji}`
-          : `${settings.leftName} ${settings.leftEmoji}`
-        : '';
+    let who = '';
+    if (settings.layoutMode !== 'solo') {
+      if (entry.person === 'third') {
+        who = `${settings.thirdName || 'TEMAN'} ${settings.thirdEmoji || '🧑'}`;
+      } else if (entry.person === 'right') {
+        who = `${settings.rightName} ${settings.rightEmoji}`;
+      } else {
+        who = `${settings.leftName} ${settings.leftEmoji}`;
+      }
+    }
 
     detailMeta.textContent = who ? `${who} • ${entry.time}` : entry.time;
     detailCaption.textContent = entry.caption;
@@ -771,6 +813,8 @@
     leftEmojiInput.value = settings.leftEmoji || '👦';
     rightNameInput.value = settings.rightName || 'AKU';
     rightEmojiInput.value = settings.rightEmoji || '👧';
+    thirdNameInput.value = settings.thirdName || 'TEMAN';
+    thirdEmojiInput.value = settings.thirdEmoji || '🧑';
 
     syncLayoutButtons(settings.layoutMode || 'two');
     settingsModal.classList.remove('hidden');
@@ -781,6 +825,7 @@
       btn.classList.toggle('active', btn.dataset.mode === mode);
     });
     twoColSettingsFields.classList.toggle('hidden', mode === 'solo');
+    thirdPersonSettingsField.classList.toggle('hidden', mode !== 'three');
   }
 
   function closeSettingsModal() {
@@ -879,6 +924,12 @@
 
     segRightBtn.addEventListener('click', () => {
       draft.person = 'right';
+      updatePersonSegmentedUI();
+      renderLivePreview();
+    });
+
+    segThirdBtn.addEventListener('click', () => {
+      draft.person = 'third';
       updatePersonSegmentedUI();
       renderLivePreview();
     });
@@ -1017,6 +1068,8 @@
         leftEmoji: leftEmojiInput.value.trim() || '👦',
         rightName: rightNameInput.value.trim() || 'AKU',
         rightEmoji: rightEmojiInput.value.trim() || '👧',
+        thirdName: thirdNameInput.value.trim() || 'TEMAN',
+        thirdEmoji: thirdEmojiInput.value.trim() || '🧑',
       };
       try {
         await RekapanDB.saveRoomSettings(currentRoomId, nextSettings);
