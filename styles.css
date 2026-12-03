@@ -362,17 +362,60 @@ label:focus-visible {
 .columns-grid.mode-three {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  align-items: stretch;
+  gap: 16px;
 }
 
 .columns-grid.mode-three .column-divider {
   display: none;
 }
 
+.columns-grid.mode-three .journal-column {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.58);
+  border: 2px dashed rgba(35, 31, 32, 0.24);
+  border-radius: 20px;
+  padding: 12px 10px 14px;
+  gap: 12px;
+}
+
+.columns-grid.mode-three .journal-column:nth-of-type(1) {
+  background: rgba(186, 230, 253, 0.22);
+}
+
+.columns-grid.mode-three .journal-column:nth-of-type(2) {
+  background: rgba(251, 207, 232, 0.22);
+}
+
+.columns-grid.mode-three .journal-column:nth-of-type(3) {
+  background: rgba(187, 247, 208, 0.24);
+}
+
+.columns-grid.mode-three .column-header-wrap {
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 2px;
+}
+
 .columns-grid.mode-three .cards-stack {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px 10px;
+  padding: 6px 2px 4px;
+}
+
+.columns-grid.mode-three .cards-stack:empty {
+  display: block;
+  padding: 10px 6px 6px;
+}
+
+.columns-grid.mode-three .cards-stack:empty::after {
+  content: 'Belum ada foto hari ini — tap + untuk rekam';
+  display: block;
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-soft);
 }
 
 @media (min-width: 640px) {
@@ -387,10 +430,30 @@ label:focus-visible {
     display: block;
   }
 
+  .columns-grid.mode-three .journal-column {
+    background: transparent !important;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    gap: 14px;
+  }
+
+  .columns-grid.mode-three .column-header-wrap {
+    justify-content: center;
+    padding: 0;
+  }
+
   .columns-grid.mode-three .cards-stack {
     display: flex;
     flex-direction: column;
     gap: 18px;
+    padding: 6px 2px 10px;
+  }
+
+  .columns-grid.mode-three .cards-stack:empty::after {
+    padding: 18px 8px;
+    border: 2px dashed rgba(35, 31, 32, 0.2);
+    border-radius: 14px;
   }
 }
 
@@ -592,7 +655,7 @@ label:focus-visible {
   right: 6px;
   bottom: 6px;
   z-index: 3;
-  font-size: 1.45rem;
+  font-size: clamp(1.05rem, 3.8vw, 1.35rem);
   line-height: 1;
   filter: drop-shadow(0 2px 0 rgba(35, 31, 32, 0.85))
     drop-shadow(1px 0 0 #FFFFFF)
