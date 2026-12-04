@@ -713,6 +713,58 @@ label:focus-visible {
   border-color: var(--ink);
 }
 
+.reply-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+  line-height: 1.15;
+  color: var(--ink);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.reply-pill.has-replies {
+  background: var(--yellow-soft);
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+}
+
+.reply-pill:hover {
+  transform: scale(1.04);
+}
+
+.card-reply-preview {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(35, 31, 32, 0.35);
+  background: rgba(255, 255, 255, 0.88);
+  font-size: 0.7rem;
+  line-height: 1.25;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.card-reply-preview__sender {
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.card-reply-preview__text {
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* --- FRAME 1: COMIC (Komik Klasik) --- */
 .frame-comic .card-inner {
   background: #FFFFFF;
@@ -1886,6 +1938,197 @@ label:focus-visible {
 
 .detail-react-btn.active-heart {
   background: var(--pink);
+}
+
+/* Detail Replies / Balasan Ketikan */
+.detail-replies-section {
+  background: rgba(255, 255, 255, 0.78);
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  padding: 12px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-comic-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.replies-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.replies-count-pill {
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: var(--yellow-soft);
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.replies-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 185px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.replies-empty {
+  margin: 4px 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.reply-bubble {
+  padding: 7px 10px;
+  border-radius: 13px;
+  border: 1.8px solid var(--ink);
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: 1.5px 1.5px 0 rgba(35, 31, 32, 0.85);
+}
+
+.reply-bubble--left {
+  background: rgba(186, 230, 253, 0.45);
+}
+
+.reply-bubble--right {
+  background: rgba(251, 207, 232, 0.45);
+}
+
+.reply-bubble--third {
+  background: rgba(187, 247, 208, 0.48);
+}
+
+.reply-bubble__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.reply-bubble__sender {
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.reply-bubble__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reply-bubble__time {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.reply-delete-btn {
+  border: none;
+  background: transparent;
+  padding: 0 3px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.reply-delete-btn:hover {
+  color: #DC2626;
+}
+
+.reply-bubble__text {
+  margin: 0;
+  font-size: 0.83rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.reply-sender-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.reply-sender-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.reply-sender-pills {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.sender-mini-btn {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sender-mini-btn.active[data-sender="left"] {
+  background: var(--sky);
+}
+
+.sender-mini-btn.active[data-sender="right"] {
+  background: var(--pink);
+}
+
+.sender-mini-btn.active[data-sender="third"] {
+  background: var(--mint);
+}
+
+.reply-form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.reply-input {
+  flex: 1;
+  padding: 8px 11px;
+  font-size: 0.84rem;
+}
+
+.reply-send-btn {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--ink);
+  background: var(--yellow);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-comic-sm);
+  cursor: pointer;
+}
+
+.reply-send-btn:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: none;
 }
 
 .detail-card-wrap .activity-card {

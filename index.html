@@ -262,6 +262,45 @@
           <span id="detailHeartText">Tandai Direspon</span>
         </button>
       </div>
+
+      <!-- Photo Replies / Balasan Ketikan -->
+      <section class="detail-replies-section" aria-label="Balasan foto">
+        <div class="replies-header">
+          <span class="field-label">💬 Balasan</span>
+          <span class="replies-count-pill" id="detailRepliesCount">0</span>
+        </div>
+
+        <div class="replies-list" id="detailRepliesList"></div>
+
+        <div class="quick-chips reply-quick-chips" aria-label="Balasan cepat">
+          <button type="button" class="chip-btn reply-chip-btn" data-reply="Gemesss 🥰">🥰 Gemesss</button>
+          <button type="button" class="chip-btn reply-chip-btn" data-reply="Lucu bgtt 😂">😂 Lucu bgtt</button>
+          <button type="button" class="chip-btn reply-chip-btn" data-reply="Semangatt 💪">💪 Semangatt</button>
+          <button type="button" class="chip-btn reply-chip-btn" data-reply="Hati-hati yaa ✨">✨ Hati-hati yaa</button>
+        </div>
+
+        <div class="reply-sender-bar" id="replySenderBar">
+          <span class="reply-sender-label">Dari:</span>
+          <div class="reply-sender-pills" id="replySenderPills">
+            <button type="button" class="sender-mini-btn active" data-sender="left" id="replySenderLeftBtn">KAMU 👦</button>
+            <button type="button" class="sender-mini-btn" data-sender="right" id="replySenderRightBtn">AKU 👧</button>
+            <button type="button" class="sender-mini-btn hidden" data-sender="third" id="replySenderThirdBtn">TEMAN 🧑</button>
+          </div>
+        </div>
+
+        <form id="replyForm" class="reply-form">
+          <input
+            type="text"
+            id="replyInput"
+            class="text-input reply-input"
+            maxlength="140"
+            placeholder="Ketik balasan untuk foto ini..."
+            autocomplete="off"
+          />
+          <button type="submit" class="reply-send-btn" id="replySendBtn">Kirim</button>
+        </form>
+      </section>
+
       <div class="detail-actions">
         <button type="button" class="pill-btn pill-btn--ghost" id="detailEditBtn">✏️ Edit</button>
         <button type="button" class="pill-btn pill-btn--yellow" id="detailDownloadBtn">⬇️ Unduh</button>

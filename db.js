@@ -281,6 +281,30 @@ async function deleteEntry(roomId, id) {
   }
 }
 
+async function addReply(roomId, entry, reply) {
+  const nextReplies = [...(entry.replies || []), reply];
+  const updatedLocal = { ...entry, roomId, replies: nextReplies };
+  await saveLocalEntry(updatedLocal);
+  if (firestoreDb) {
+    try {
+      await entriesCollection(roomId).doc(entry.id).update({
+        replies: firebase.firestore.FieldValue.arrayUnion(reply),
+      });
+    } catch {
+      await entriesCollection(roomId).doc(entry.id).set(updatedLocal, { merge: true });
+    }
+  }
+}
+
+async function deleteReply(roomId, entry, replyId) {
+  const nextReplies = (entry.replies || []).filter((r) => r.id !== replyId);
+  const updated = { ...entry, roomId, replies: nextReplies };
+  await saveLocalEntry(updated);
+  if (firestoreDb) {
+    await entriesCollection(roomId).doc(entry.id).set({ replies: nextReplies }, { merge: true });
+  }
+}
+
 async function clearDemoEntries(roomId) {
   markDemoDismissed(roomId);
 
@@ -500,6 +524,8 @@ window.RekapanDB = {
   countRoomEntries,
   saveEntry,
   deleteEntry,
+  addReply,
+  deleteReply,
   clearDemoEntries,
   loadLocalSettings,
   saveRoomSettings,

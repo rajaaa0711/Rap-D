@@ -124,6 +124,18 @@
   const detailHeartBtn = document.getElementById('detailHeartBtn');
   const detailHeartIcon = document.getElementById('detailHeartIcon');
   const detailHeartText = document.getElementById('detailHeartText');
+  const detailRepliesCount = document.getElementById('detailRepliesCount');
+  const detailRepliesList = document.getElementById('detailRepliesList');
+  const replySenderBar = document.getElementById('replySenderBar');
+  const replySenderLeftBtn = document.getElementById('replySenderLeftBtn');
+  const replySenderRightBtn = document.getElementById('replySenderRightBtn');
+  const replySenderThirdBtn = document.getElementById('replySenderThirdBtn');
+  const replyForm = document.getElementById('replyForm');
+  const replyInput = document.getElementById('replyInput');
+  const replySendBtn = document.getElementById('replySendBtn');
+
+  let currentReplySender = RekapanDB.getPreferredPerson();
+  let isSendingReply = false;
 
   // Room modal refs
   const roomModal = document.getElementById('roomModal');
@@ -270,6 +282,9 @@
     }
 
     const reactions = entry.reactions || { heart: false, star: false };
+    const replies = Array.isArray(entry.replies) ? entry.replies : [];
+    const latestReply = replies.length ? replies[replies.length - 1] : null;
+    const latestSender = latestReply ? getPersonDisplay(latestReply.person) : null;
     const frameId = entry.frame || 'comic';
 
     const browserHeader =
@@ -362,7 +377,19 @@
                   <span>${reactions.heart ? '❤️' : '🤍'}</span>
                   <span>${reactions.heart ? 'Direspon' : 'Suka'}</span>
                 </button>
-              </div>`
+                <button type="button" class="reply-pill ${replies.length ? 'has-replies' : ''}" data-open-reply="1" aria-label="Balas foto">
+                  <span aria-hidden="true">💬</span>
+                  ${replies.length ? `<span>${replies.length}</span>` : ''}
+                </button>
+              </div>
+              ${
+                latestReply
+                  ? `<div class="card-reply-preview" data-open-reply="1">
+                      <span class="card-reply-preview__sender">${escapeHtml(latestSender.emoji)} ${escapeHtml(latestSender.name)}:</span>
+                      <span class="card-reply-preview__text">${escapeHtml(latestReply.text)}</span>
+                    </div>`
+                  : ''
+              }`
             : ''
         }
       </div>
@@ -376,7 +403,8 @@
           toggleReaction(entry.id, reactBtn.dataset.react);
           return;
         }
-        openDetailModal(entry.id);
+        const replyTrigger = e.target.closest('[data-open-reply]');
+        openDetailModal(entry.id, Boolean(replyTrigger));
       });
 
       card.addEventListener('keydown', (e) => {
@@ -436,6 +464,32 @@
     segLeftBtn.textContent = `${settings.leftName || 'KAMU'} ${settings.leftEmoji || '👦'}`;
     segRightBtn.textContent = `${settings.rightName || 'AKU'} ${settings.rightEmoji || '👧'}`;
     segThirdBtn.textContent = `${settings.thirdName || 'TEMAN'} ${settings.thirdEmoji || '🧑'}`;
+
+    replySenderLeftBtn.textContent = `${settings.leftName || 'KAMU'} ${settings.leftEmoji || '👦'}`;
+    replySenderRightBtn.textContent = `${settings.rightName || 'AKU'} ${settings.rightEmoji || '👧'}`;
+    replySenderThirdBtn.textContent = `${settings.thirdName || 'TEMAN'} ${settings.thirdEmoji || '🧑'}`;
+  }
+
+  function getPersonDisplay(personKey) {
+    if (personKey === 'third') {
+      return {
+        name: settings.thirdName || 'TEMAN',
+        emoji: settings.thirdEmoji || '🧑',
+        roleClass: 'third',
+      };
+    }
+    if (personKey === 'right') {
+      return {
+        name: settings.rightName || 'AKU',
+        emoji: settings.rightEmoji || '👧',
+        roleClass: 'right',
+      };
+    }
+    return {
+      name: settings.leftName || 'KAMU',
+      emoji: settings.leftEmoji || '👦',
+      roleClass: 'left',
+    };
   }
 
   function renderBoard() {
@@ -505,6 +559,7 @@
             detailCardWrap.innerHTML = '';
             detailCardWrap.appendChild(createCardElement(updatedDetail, 0, false));
             syncDetailReactionUI(updatedDetail);
+            renderDetailReplies(updatedDetail);
           }
         }
       },
@@ -743,28 +798,87 @@
     detailHeartText.textContent = reactions.heart ? 'Sudah Direspon!' : 'Tandai Direspon';
   }
 
-  function openDetailModal(entryId) {
+  function syncReplySenderUI() {
+    const isSolo = settings.layoutMode === 'solo';
+    const isThree = settings.layoutMode === 'three';
+    if (!isThree && currentReplySender === 'third') {
+      currentReplySender = 'left';
+    }
+    replySenderBar.classList.toggle('hidden', isSolo);
+    replySenderThirdBtn.classList.toggle('hidden', !isThree);
+
+    replySenderLeftBtn.classList.toggle('active', currentReplySender === 'left');
+    replySenderRightBtn.classList.toggle('active', currentReplySender === 'right');
+    replySenderThirdBtn.classList.toggle('active', currentReplySender === 'third');
+  }
+
+  function renderDetailReplies(entry) {
+    const replies = Array.isArray(entry.replies) ? entry.replies : [];
+    detailRepliesCount.textContent = String(replies.length);
+    detailRepliesList.innerHTML = '';
+
+    if (replies.length === 0) {
+      const emptyP = document.createElement('p');
+      emptyP.className = 'replies-empty';
+      emptyP.textContent = 'Belum ada balasan. Tulis komentar pertamamu di bawah 👇';
+      detailRepliesList.appendChild(emptyP);
+      return;
+    }
+
+    replies.forEach((rep) => {
+      const sender = getPersonDisplay(rep.person);
+      const item = document.createElement('div');
+      item.className = `reply-bubble reply-bubble--${sender.roleClass}`;
+      item.innerHTML = `
+        <div class="reply-bubble__top">
+          <span class="reply-bubble__sender">${escapeHtml(sender.emoji)} ${escapeHtml(sender.name)}</span>
+          <span class="reply-bubble__meta">
+            <span class="reply-bubble__time">${escapeHtml(rep.time || '')}</span>
+            <button type="button" class="reply-delete-btn" data-delete-reply="${escapeHtml(rep.id)}" aria-label="Hapus balasan" title="Hapus balasan">✕</button>
+          </span>
+        </div>
+        <p class="reply-bubble__text">${escapeHtml(rep.text)}</p>
+      `;
+
+      item.querySelector('[data-delete-reply]').addEventListener('click', async () => {
+        try {
+          await RekapanDB.deleteReply(currentRoomId, entry, rep.id);
+          showToast('Balasan dihapus');
+        } catch {
+          showToast('Gagal menghapus balasan');
+        }
+      });
+
+      detailRepliesList.appendChild(item);
+    });
+
+    detailRepliesList.scrollTop = detailRepliesList.scrollHeight;
+  }
+
+  function openDetailModal(entryId, focusReply = false) {
     const entry = currentEntries.find((item) => item.id === entryId);
     if (!entry) return;
     activeDetailEntryId = entryId;
 
     let who = '';
     if (settings.layoutMode !== 'solo') {
-      if (entry.person === 'third') {
-        who = `${settings.thirdName || 'TEMAN'} ${settings.thirdEmoji || '🧑'}`;
-      } else if (entry.person === 'right') {
-        who = `${settings.rightName} ${settings.rightEmoji}`;
-      } else {
-        who = `${settings.leftName} ${settings.leftEmoji}`;
-      }
+      const p = getPersonDisplay(entry.person);
+      who = `${p.name} ${p.emoji}`;
     }
 
+    currentReplySender = RekapanDB.getPreferredPerson();
     detailMeta.textContent = who ? `${who} • ${entry.time}` : entry.time;
     detailCaption.textContent = entry.caption;
     detailCardWrap.innerHTML = '';
     detailCardWrap.appendChild(createCardElement(entry, 0, false));
     syncDetailReactionUI(entry);
+    syncReplySenderUI();
+    renderDetailReplies(entry);
+    replyInput.value = '';
     detailModal.classList.remove('hidden');
+    if (focusReply) {
+      setTimeout(() => replyInput.focus(), 60);
+    }
   }
 
   function closeDetailModal() {
@@ -964,6 +1078,7 @@
         sticker: draft.sticker || '',
         photoDataUrl: draft.photoDataUrl,
         reactions: draft.reactions || { heart: false, star: false },
+        replies: Array.isArray(draft.replies) ? draft.replies : [],
         isDemo: false,
         createdAt: draft.createdAt || Date.now(),
       };
@@ -1002,6 +1117,59 @@
     });
     detailHeartBtn.addEventListener('click', () => {
       if (activeDetailEntryId) toggleReaction(activeDetailEntryId, 'heart');
+    });
+
+    // Reply sender selection, quick chips, and submit
+    [replySenderLeftBtn, replySenderRightBtn, replySenderThirdBtn].forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentReplySender = btn.dataset.sender;
+        RekapanDB.setPreferredPerson(currentReplySender);
+        syncReplySenderUI();
+      });
+    });
+
+    document.querySelectorAll('.reply-chip-btn').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        replyInput.value = chip.dataset.reply;
+        replyInput.focus();
+      });
+    });
+
+    replyForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isSendingReply || !activeDetailEntryId) return;
+      const text = replyInput.value.trim();
+      if (!text) {
+        replyInput.focus();
+        return;
+      }
+      const entry = currentEntries.find((item) => item.id === activeDetailEntryId);
+      if (!entry) return;
+
+      isSendingReply = true;
+      replySendBtn.disabled = true;
+      replySendBtn.textContent = '...';
+
+      const replyObj = {
+        id: `rep-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        person: settings.layoutMode === 'solo' ? 'left' : currentReplySender,
+        text,
+        time: getCurrentTimeStr(),
+        createdAt: Date.now(),
+      };
+
+      try {
+        await RekapanDB.addReply(currentRoomId, entry, replyObj);
+        RekapanDB.setPreferredPerson(replyObj.person);
+        replyInput.value = '';
+        showToast('💬 Balasan terkirim!');
+      } catch {
+        showToast('Gagal mengirim balasan');
+      } finally {
+        isSendingReply = false;
+        replySendBtn.disabled = false;
+        replySendBtn.textContent = 'Kirim';
+      }
     });
     document.getElementById('detailEditBtn').addEventListener('click', () => {
       const entry = currentEntries.find((item) => item.id === activeDetailEntryId);
